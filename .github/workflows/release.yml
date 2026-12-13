@@ -1,0 +1,105 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version without the leading v, for example 1.2.0
+        required: true
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      SIGNING_CERT_BASE64: ${{ secrets.SIGNING_CERT_BASE64 }}
+      SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install the winapp CLI
+        shell: pwsh
+        run: |
+          winget install --id Microsoft.WinAppCli --source winget --silent --accept-package-agreements --accept-source-agreements
+          "$env:LOCALAPPDATA\Microsoft\WindowsApps" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Work out the version
+        id: version
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $raw = if ($env:EVENT_NAME -eq 'workflow_dispatch') { $env:INPUT_VERSION } else { $env:REF_NAME.TrimStart('v') }
+          if ($raw -notmatch '^\d+\.\d+\.\d+$') { throw "Version '$raw' must look like 1.2.3." }
+          "number=$raw" >> $env:GITHUB_OUTPUT
+          "package=$raw.0" >> $env:GITHUB_OUTPUT
+      - name: Load the signing certificate
+        id: cert
+        shell: pwsh
+        run: |
+          if (-not $env:SIGNING_CERT_BASE64) {
+            "signed=false" >> $env:GITHUB_OUTPUT
+            Write-Host 'No signing certificate secret found. The package will be unsigned.'
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_CERT_BASE64))
+          $secure = ConvertTo-SecureString $env:SIGNING_CERT_PASSWORD -AsPlainText -Force
+          $cert = Get-PfxCertificate -FilePath $pfx -Password $secure
+          # The manifest publisher must equal the certificate subject or Windows rejects the package.
+          "signed=true" >> $env:GITHUB_OUTPUT
+          "pfx=$pfx" >> $env:GITHUB_OUTPUT
+          "subject=$($cert.Subject)" >> $env:GITHUB_OUTPUT
+          Export-Certificate -Cert $cert -FilePath (Join-Path $env:RUNNER_TEMP 'Widi.cer') | Out-Null
+      - name: Set version and publisher in the manifest
+        shell: pwsh
+        run: |
+          $manifest = 'Package.appxmanifest'
+          $text = Get-Content $manifest -Raw
+          $text = $text -replace '(?<=<Identity[^>]*?Version=")[^"]+', '${{ steps.version.outputs.package }}'
+          if ('${{ steps.cert.outputs.signed }}' -eq 'true') {
+            $subject = '${{ steps.cert.outputs.subject }}'
+            $text = $text -replace '(?<=<Identity[^>]*?Publisher=")[^"]+', $subject
+          }
+          Set-Content $manifest $text -NoNewline
+      - name: Build and package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          if ('${{ steps.cert.outputs.signed }}' -eq 'true') {
+            winapp package ./Widi.csproj -c Release --arch x64 --cert "${{ steps.cert.outputs.pfx }}" --cert-password "$env:SIGNING_CERT_PASSWORD" --output dist
+          } else {
+            winapp package ./Widi.csproj -c Release --arch x64 --no-sign --output dist
+          }
+          $msix = Get-ChildItem dist -Filter *.msix | Select-Object -First 1
+          if (-not $msix) { throw 'No MSIX was produced.' }
+          Rename-Item $msix.FullName "Widi-${{ steps.version.outputs.number }}-x64.msix"
+      - name: Collect release files
+        shell: pwsh
+        run: |
+          if ('${{ steps.cert.outputs.signed }}' -eq 'true') { Copy-Item (Join-Path $env:RUNNER_TEMP 'Widi.cer') dist/Widi.cer }
+          Push-Location dist
+          Get-ChildItem -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content SHA256SUMS.txt
+          Pop-Location
+      - name: Create the GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'v${{ steps.version.outputs.number }}'
+          $notes = if ('${{ steps.cert.outputs.signed }}' -eq 'true') {
+            "Signed with the certificate in Widi.cer. Install the certificate into Trusted People before installing the MSIX."
+          } else {
+            "This MSIX is unsigned because no signing certificate secret was configured. Windows will not install it until it is signed."
+          }
+          $files = Get-ChildItem dist -File | ForEach-Object FullName
+          gh release create $tag @files --title "Widi $tag" --generate-notes --notes "$notes" --target "${{ github.sha }}" --repo "${{ github.repository }}"

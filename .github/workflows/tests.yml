@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: "**/*.csproj"
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore -warnaserror
+
+      - name: Check formatting and analyzers
+        run: |
+          dotnet format whitespace --verify-no-changes --no-restore
+          dotnet format style --verify-no-changes --severity info --no-restore
+          dotnet format analyzers --verify-no-changes --severity info --no-restore
+
+      # The project has no unit test project yet, so there is nothing for dotnet test to run.
+      # The UI tests in tests/*.ps1 drive a real, interactive desktop with injected mouse and
+      # keyboard input and real Notepad and browser windows. Hosted runners have no unlocked
+      # interactive session, so those tests are run locally and are not part of CI.

@@ -22,7 +22,20 @@ csharp_using_directive_placement = outside_namespace:suggestion
 dotnet_sort_system_directives_first = true
 csharp_style_namespace_declarations = file_scoped:suggestion
 
-# Private and static fields use camelCase without a leading underscore or prefix.
+# Constants and static readonly fields use PascalCase.
+dotnet_naming_rule.constants_pascal_case.symbols = constants
+dotnet_naming_rule.constants_pascal_case.style = pascal_case_style
+dotnet_naming_rule.constants_pascal_case.severity = suggestion
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_rule.static_readonly_pascal_case.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_pascal_case.style = pascal_case_style
+dotnet_naming_rule.static_readonly_pascal_case.severity = suggestion
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readonly
+dotnet_naming_style.pascal_case_style.capitalization = pascal_case
+
+# Other private fields use camelCase without a leading underscore or a prefix.
 dotnet_naming_rule.private_fields_camel_case.symbols = private_fields
 dotnet_naming_rule.private_fields_camel_case.style = camel_case_style
 dotnet_naming_rule.private_fields_camel_case.severity = suggestion
@@ -30,10 +43,18 @@ dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 dotnet_naming_style.camel_case_style.capitalization = camel_case
 
-# Private constants and static readonly fields use PascalCase.
-dotnet_naming_rule.constants_pascal_case.symbols = constants
-dotnet_naming_rule.constants_pascal_case.style = pascal_case_style
-dotnet_naming_rule.constants_pascal_case.severity = suggestion
-dotnet_naming_symbols.constants.applicable_kinds = field
-dotnet_naming_symbols.constants.required_modifiers = const
-dotnet_naming_style.pascal_case_style.capitalization = pascal_case
+# Use var wherever it compiles.
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+
+# System first, then packages, then the app, each group separated by a blank line.
+dotnet_separate_import_directive_groups = true
+
+# Win32 and COM declarations must keep their native shape, so generated marshalling does not apply.
+[Services/NativeMethods.cs]
+dotnet_diagnostic.SYSLIB1054.severity = none
+
+[Services/SelectionLocator.cs]
+dotnet_diagnostic.SYSLIB1054.severity = none
+dotnet_diagnostic.SYSLIB1096.severity = none

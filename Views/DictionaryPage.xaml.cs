@@ -1,0 +1,66 @@
+using System.Windows.Input;
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
+using Windows.UI.Core;
+using Widi.ViewModels;
+
+namespace Widi.Views;
+
+/// <summary>
+/// The page with the search box, the history buttons and the result.
+/// </summary>
+public sealed partial class DictionaryPage : Page
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DictionaryPage"/> class.
+    /// </summary>
+    public DictionaryPage()
+    {
+        InitializeComponent();
+
+        QueryBox.SelectionFlyout = LookUpMenu.Create(() => QueryBox.SelectedText);
+        QueryBox.ContextFlyout = LookUpMenu.Create(() => QueryBox.SelectedText);
+    }
+
+    /// <summary>
+    /// Gets the shared dictionary view model.
+    /// </summary>
+    public DictionaryViewModel ViewModel => App.Dictionary;
+
+    /// <summary>
+    /// Moves the focus to the search box and selects its text.
+    /// </summary>
+    public void FocusQuery()
+    {
+        QueryBox.Focus(FocusState.Programmatic);
+        QueryBox.SelectAll();
+    }
+
+    private void FocusQuery_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        FocusQuery();
+        args.Handled = true;
+    }
+
+    private void QueryBox_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Enter)
+        {
+            return;
+        }
+
+        var isControlDown = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
+            .HasFlag(CoreVirtualKeyStates.Down);
+        ICommand command = isControlDown ? ViewModel.TranslateCommand : ViewModel.LookUpCommand;
+
+        if (command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
+
+        e.Handled = true;
+    }
+}

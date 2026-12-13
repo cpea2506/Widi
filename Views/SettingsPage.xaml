@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+  x:Class="Widi.Views.SettingsPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ctk="using:CommunityToolkit.WinUI.Controls"
+  xmlns:models="using:Widi.Models">
+
+  <ScrollViewer>
+    <StackPanel
+      MaxWidth="1000"
+      Margin="36,8,36,36"
+      Spacing="4">
+      <TextBlock
+        Margin="0,0,0,12"
+        AutomationProperties.HeadingLevel="Level1"
+        Style="{StaticResource TitleTextBlockStyle}"
+        Text="Settings" />
+
+      <TextBlock
+        Margin="1,16,0,4"
+        AutomationProperties.HeadingLevel="Level2"
+        Style="{StaticResource BodyStrongTextBlockStyle}"
+        Text="Languages" />
+
+      <ctk:SettingsCard
+        Description="Words in this language are translated into your second language."
+        Header="First language">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE774;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <ComboBox
+          MinWidth="220"
+          AutomationProperties.AutomationId="FirstLanguageComboBox"
+          AutomationProperties.Name="First language"
+          ItemsSource="{x:Bind ViewModel.AllLanguages, Mode=OneTime}"
+          SelectedItem="{x:Bind ViewModel.First, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="models:Language">
+              <TextBlock Text="{x:Bind Name, Mode=OneTime}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </ctk:SettingsCard>
+
+      <ctk:SettingsCard
+        Description="Anything else is translated into your first language."
+        Header="Second language">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE774;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <ComboBox
+          MinWidth="220"
+          AutomationProperties.AutomationId="SecondLanguageComboBox"
+          AutomationProperties.Name="Second language"
+          ItemsSource="{x:Bind ViewModel.AllLanguages, Mode=OneTime}"
+          SelectedItem="{x:Bind ViewModel.Second, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="models:Language">
+              <TextBlock Text="{x:Bind Name, Mode=OneTime}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </ctk:SettingsCard>
+
+      <TextBlock
+        Margin="1,16,0,4"
+        AutomationProperties.HeadingLevel="Level2"
+        Style="{StaticResource BodyStrongTextBlockStyle}"
+        Text="General" />
+
+      <ctk:SettingsCard
+        Description="Keep Dictionary running in the notification area so the hotkeys always work."
+        Header="Start with Windows">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE7E8;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <ToggleSwitch
+          AutomationProperties.AutomationId="StartWithWindowsToggle"
+          AutomationProperties.Name="Start with Windows"
+          IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" />
+      </ctk:SettingsCard>
+
+      <InfoBar
+        AutomationProperties.AutomationId="StartupInfoBar"
+        IsClosable="False"
+        IsOpen="{x:Bind ViewModel.HasStartupMessage, Mode=OneWay}"
+        Message="{x:Bind ViewModel.StartupMessage, Mode=OneWay}"
+        Severity="Informational" />
+
+      <TextBlock
+        Margin="1,16,0,4"
+        AutomationProperties.HeadingLevel="Level2"
+        Style="{StaticResource BodyStrongTextBlockStyle}"
+        Text="Shortcuts" />
+
+      <ctk:SettingsCard
+        Description="Hold Ctrl+Alt and click a word in any app to see its Quick Look card."
+        Header="Ctrl+Alt+click to look up">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE962;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <ToggleSwitch
+          AutomationProperties.AutomationId="MouseLookupToggle"
+          AutomationProperties.Name="Ctrl+Alt+click to look up"
+          IsOn="{x:Bind ViewModel.MouseLookupEnabled, Mode=TwoWay}" />
+      </ctk:SettingsCard>
+
+
+      <ctk:SettingsCard Description="Select text in any app, then press the shortcut." Header="Look up selection">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE82D;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Ctrl + Alt + D" />
+      </ctk:SettingsCard>
+
+      <ctk:SettingsCard Description="Shows a compact translation card near the cursor." Header="Translate selection">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE8C1;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Ctrl + Alt + T" />
+      </ctk:SettingsCard>
+
+      <TextBlock
+        Margin="1,16,0,4"
+        AutomationProperties.HeadingLevel="Level2"
+        Style="{StaticResource BodyStrongTextBlockStyle}"
+        Text="About" />
+      <ctk:SettingsCard
+        Description="Lookups are sent to Google Translate's public web endpoint. Closing the window keeps the app in the notification area; use its menu to quit."
+        Header="Dictionary">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE946;" />
+        </ctk:SettingsCard.HeaderIcon>
+      </ctk:SettingsCard>
+    </StackPanel>
+  </ScrollViewer>
+</Page>
+
+
+

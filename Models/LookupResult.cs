@@ -1,0 +1,132 @@
+namespace Widi.Models;
+
+/// <summary>
+/// Translations grouped by part of speech. The items are pre-numbered display lines.
+/// </summary>
+public class PartOfSpeechEntry
+{
+    /// <summary>
+    /// Gets or sets the part of speech, for example noun.
+    /// </summary>
+    public string PartOfSpeech { get; set; } = "";
+
+    /// <summary>
+    /// Gets the numbered translation lines.
+    /// </summary>
+    public List<string> Items { get; } = new();
+}
+
+/// <summary>
+/// One numbered definition with an optional example sentence.
+/// </summary>
+/// <param name="Gloss">The numbered definition text.</param>
+/// <param name="Example">The quoted example sentence, or an empty string.</param>
+public record DefinitionLine(string Gloss, string Example)
+{
+    /// <summary>
+    /// Gets a value indicating whether an example sentence exists.
+    /// </summary>
+    public bool HasExample => Example.Length > 0;
+}
+
+/// <summary>
+/// Definitions grouped by part of speech.
+/// </summary>
+public class DefinitionEntry
+{
+    /// <summary>
+    /// Gets or sets the part of speech, for example noun.
+    /// </summary>
+    public string PartOfSpeech { get; set; } = "";
+
+    /// <summary>
+    /// Gets the section header shown above the definitions.
+    /// </summary>
+    public string Header => "Definitions · " + PartOfSpeech;
+
+    /// <summary>
+    /// Gets the definition lines.
+    /// </summary>
+    public List<DefinitionLine> Items { get; } = new();
+}
+
+/// <summary>
+/// The parsed answer of one translation request.
+/// </summary>
+public class LookupResult
+{
+    /// <summary>
+    /// Gets or sets the original text.
+    /// </summary>
+    public string Text { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets the detected source language code.
+    /// </summary>
+    public string SourceCode { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets the target language code.
+    /// </summary>
+    public string TargetCode { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets the translated text.
+    /// </summary>
+    public string Translation { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets the transliteration of the translation.
+    /// </summary>
+    public string Transliteration { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets the transliteration of the original text.
+    /// </summary>
+    public string SourceTransliteration { get; set; } = "";
+
+    /// <summary>
+    /// Gets the alternative translations grouped by part of speech.
+    /// </summary>
+    public List<PartOfSpeechEntry> Entries { get; } = new();
+
+    /// <summary>
+    /// Gets the definitions grouped by part of speech.
+    /// </summary>
+    public List<DefinitionEntry> Definitions { get; } = new();
+
+    /// <summary>
+    /// Gets the example sentences.
+    /// </summary>
+    public List<string> Examples { get; } = new();
+
+    /// <summary>
+    /// Gets the display text such as "English → Vietnamese".
+    /// </summary>
+    public string LanguagePair => $"{LanguageCatalog.Get(SourceCode).Name} → {LanguageCatalog.Get(TargetCode).Name}";
+
+    /// <summary>
+    /// Gets a value indicating whether a transliteration exists.
+    /// </summary>
+    public bool HasTransliteration => Transliteration.Length > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether a source transliteration exists.
+    /// </summary>
+    public bool HasSourceTransliteration => SourceTransliteration.Length > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether alternative translations exist.
+    /// </summary>
+    public bool HasEntries => Entries.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether definitions exist.
+    /// </summary>
+    public bool HasDefinitions => Definitions.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether example sentences exist.
+    /// </summary>
+    public bool HasExamples => Examples.Count > 0;
+}

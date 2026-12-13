@@ -1,9 +1,11 @@
 # Local UI test run for Widi using the winapp ui harness.
 #   .\tests\ui-tests.ps1                 # builds + launches the app, runs every test
 #   .\tests\ui-tests.ps1 -AppPid 1234    # reuse an already-running instance
+#   .\tests\ui-tests.ps1 -Filter 'Typing*', 'Clearing*'   # run only the tests whose names match
 # Needs network access (lookups hit Google Translate) and an unlocked desktop (real input for the popup test).
 param(
     [int]$AppPid = 0,
+    [string[]]$Filter = '*',
     [string]$ArtifactDirectory = (Join-Path $PSScriptRoot ('artifacts-' + [guid]::NewGuid().ToString('N').Substring(0, 8)))
 )
 
@@ -59,6 +61,7 @@ function Get-Windows { @(Invoke-WinAppChecked @('ui', 'list-windows', '-a', "$sc
 function Get-MainHwnd { [string](Get-Windows | Where-Object { $_.title -eq 'Dictionary' } | Select-Object -First 1).hwnd }
 function Test-UI {
     param([string]$Name, [scriptblock]$Script)
+    if (-not ($Filter | Where-Object { $Name -like $_ })) { return }
     try { & $Script | Out-Null; $results.Add(@{ name = $Name; status = 'PASS' }) }
     catch { $results.Add(@{ name = $Name; status = 'FAIL'; detail = "$_" }) }
 }
@@ -90,24 +93,38 @@ try {
 
     Test-UI 'Empty state before any lookup' { Invoke-Ui @('wait-for', 'Type a word', '--contains', '-t', '3000') -Window $hwnd; Save-Screenshot '01-empty.png' $hwnd }
 
-    Test-UI 'Look up a word (button)' {
+    # The result follows the search box after a short pause, so no button is pressed in these tests.
+    # The idle sleeps let the history record the lookup, which happens after the text stays unchanged.
+    Test-UI 'Typing looks up a word without a button' {
         Invoke-Ui @('set-value', 'QueryTextBox', 'hello') -Window $hwnd
-        Invoke-Ui @('invoke', 'LookUpButton') -Window $hwnd
         Invoke-Ui @('wait-for', 'English', '--contains', '-t', '15000') -Window $hwnd
         Invoke-Ui @('wait-for', 'LookupProgress', '--gone', '-t', '15000') -Window $hwnd
         Save-Screenshot '02-lookup.png' $hwnd
+        Start-Sleep -Seconds 2
     }
-    Test-UI 'Translate button' {
+    Test-UI 'Typing a phrase translates it' {
         Invoke-Ui @('set-value', 'QueryTextBox', 'good morning') -Window $hwnd
-        Invoke-Ui @('invoke', 'TranslateButton') -Window $hwnd
         Invoke-Ui @('wait-for', 'LookupProgress', '--gone', '-t', '15000') -Window $hwnd
         Invoke-Ui @('wait-for', 'good morning', '--contains', '-t', '5000') -Window $hwnd
+        Start-Sleep -Seconds 2
     }
     Test-UI 'Back and forward history' {
         Invoke-Ui @('invoke', 'BackButton') -Window $hwnd
         Invoke-Ui @('wait-for', 'QueryTextBox', '--value', 'hello', '-t', '5000') -Window $hwnd
         Invoke-Ui @('invoke', 'ForwardButton') -Window $hwnd
         Invoke-Ui @('wait-for', 'QueryTextBox', '--value', 'good morning', '-t', '5000') -Window $hwnd
+    }
+    Test-UI 'Typing quickly shows only the final result' {
+        Invoke-Ui @('set-value', 'QueryTextBox', 'apple') -Window $hwnd
+        Invoke-Ui @('set-value', 'QueryTextBox', 'pear') -Window $hwnd
+        Invoke-Ui @('wait-for', 'noun', '--contains', '-t', '15000') -Window $hwnd
+        Invoke-Ui @('wait-for', 'LookupProgress', '--gone', '-t', '15000') -Window $hwnd
+        if ((Get-Text 'QueryTextBox' $hwnd) -ne 'pear') { throw 'The search box does not show the final text.' }
+        Invoke-Ui @('wait-for', 'apple', '--contains', '--gone', '-t', '3000') -Window $hwnd
+    }
+    Test-UI 'Clearing the search box shows the empty state' {
+        Invoke-Ui @('set-value', 'QueryTextBox', '') -Window $hwnd
+        Invoke-Ui @('wait-for', 'Type a word', '--contains', '-t', '5000') -Window $hwnd
     }
     Test-UI 'Menu bar: Go > Settings and View' {
         Invoke-Ui @('invoke', 'MenuGo') -Window $hwnd

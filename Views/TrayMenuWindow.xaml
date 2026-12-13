@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+  x:Class="Widi.Views.TrayMenuWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Title="Dictionary menu">
+  <Grid x:Name="Anchor">
+    <Grid.Resources>
+      <MenuFlyout x:Key="TrayMenu" Closed="TrayMenu_Closed" Placement="TopEdgeAlignedLeft">
+        <MenuFlyoutItem AutomationProperties.AutomationId="TrayLookUp" Click="LookUp_Click" KeyboardAcceleratorTextOverride="Ctrl+Alt+D" Text="Look Up Selection">
+          <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE82D;" /></MenuFlyoutItem.Icon>
+        </MenuFlyoutItem>
+
+        <MenuFlyoutItem AutomationProperties.AutomationId="TrayTranslate" Click="Translate_Click" KeyboardAcceleratorTextOverride="Ctrl+Alt+T" Text="Translate Selection">
+          <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C1;" /></MenuFlyoutItem.Icon>
+        </MenuFlyoutItem>
+
+        <MenuFlyoutSeparator />
+        <MenuFlyoutItem AutomationProperties.AutomationId="TrayOpen" Click="Open_Click" Text="Open Dictionary">
+          <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A7;" /></MenuFlyoutItem.Icon>
+        </MenuFlyoutItem>
+
+        <MenuFlyoutItem AutomationProperties.AutomationId="TrayQuit" Click="Quit_Click" Text="Quit">
+          <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE7E8;" /></MenuFlyoutItem.Icon>
+        </MenuFlyoutItem>
+      </MenuFlyout>
+    </Grid.Resources>
+  </Grid>
+</Window>
+
+
+

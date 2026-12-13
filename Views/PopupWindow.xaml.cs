@@ -2,9 +2,11 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
-using Windows.Graphics;
+
 using Widi.Services;
 using Widi.ViewModels;
+
+using Windows.Graphics;
 
 namespace Widi.Views;
 
@@ -88,7 +90,9 @@ public sealed partial class PopupWindow : Window
             NativeMethods.ForceForeground(windowHandle);
         }
 
-        _ = Task.Delay(300).ContinueWith(_ => DispatcherQueue.TryEnqueue(() => isShowing = false));
+        _ = Task.Delay(300).ContinueWith(
+            _ => DispatcherQueue.TryEnqueue(() => isShowing = false),
+            TaskScheduler.Default);
         Logger.Write($"Popup shown. Foreground now: {NativeMethods.GetForegroundTitle()}");
         StartDismissWatch();
         await Result.Run(selection, full);

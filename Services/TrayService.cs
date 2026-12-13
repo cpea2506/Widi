@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+
 using Microsoft.UI.Dispatching;
 
 namespace Widi.Services;
@@ -8,7 +9,7 @@ namespace Widi.Services;
 /// Owns a hidden window that provides the notification area icon and the global Ctrl+Alt+D and Ctrl+Alt+T hotkeys.
 /// It also watches for Ctrl+Alt+click. WinUI 3 has no built-in tray support.
 /// </summary>
-public sealed class TrayService : IDisposable
+public sealed partial class TrayService : IDisposable
 {
     private const int LookupHotkeyId = 1;
     private const int TranslateHotkeyId = 2;
@@ -117,6 +118,7 @@ public sealed class TrayService : IDisposable
     public void Dispose()
     {
         cancellation.Cancel();
+        cancellation.Dispose();
 
         if (hookThreadId != 0)
         {

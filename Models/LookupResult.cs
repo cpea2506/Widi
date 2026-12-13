@@ -13,7 +13,7 @@ public class PartOfSpeechEntry
     /// <summary>
     /// Gets the numbered translation lines.
     /// </summary>
-    public List<string> Items { get; } = new();
+    public List<string> Items { get; } = [];
 }
 
 /// <summary>
@@ -47,7 +47,7 @@ public class DefinitionEntry
     /// <summary>
     /// Gets the definition lines.
     /// </summary>
-    public List<DefinitionLine> Items { get; } = new();
+    public List<DefinitionLine> Items { get; } = [];
 }
 
 /// <summary>
@@ -88,17 +88,17 @@ public class LookupResult
     /// <summary>
     /// Gets the alternative translations grouped by part of speech.
     /// </summary>
-    public List<PartOfSpeechEntry> Entries { get; } = new();
+    public List<PartOfSpeechEntry> Entries { get; } = [];
 
     /// <summary>
     /// Gets the definitions grouped by part of speech.
     /// </summary>
-    public List<DefinitionEntry> Definitions { get; } = new();
+    public List<DefinitionEntry> Definitions { get; } = [];
 
     /// <summary>
     /// Gets the example sentences.
     /// </summary>
-    public List<string> Examples { get; } = new();
+    public List<string> Examples { get; } = [];
 
     /// <summary>
     /// Gets the display text such as "English → Vietnamese".

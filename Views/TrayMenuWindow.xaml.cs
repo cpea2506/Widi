@@ -2,8 +2,10 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using Windows.Graphics;
+
 using Widi.Services;
+
+using Windows.Graphics;
 
 namespace Widi.Views;
 

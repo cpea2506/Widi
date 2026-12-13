@@ -212,7 +212,7 @@ internal static class NativeMethods
     public static string GetForegroundTitle()
     {
         var title = new System.Text.StringBuilder(128);
-        GetWindowText(GetForegroundWindow(), title, title.Capacity);
+        _ = GetWindowText(GetForegroundWindow(), title, title.Capacity);
         return title.ToString();
     }
 

@@ -10,7 +10,7 @@ public static class Logger
     private static readonly string Folder = ResolveFolder();
 
     // The hook thread and the UI thread both write, so writes must not overlap.
-    private static readonly object Gate = new();
+    private static readonly Lock Gate = new();
 
     /// <summary>
     /// Appends a line to the log. This method never throws.

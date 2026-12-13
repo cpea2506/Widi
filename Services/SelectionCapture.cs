@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+
 using Windows.Graphics;
 
 namespace Widi.Services;
@@ -53,7 +54,7 @@ public static class SelectionCapture
         if (selectWordUnderCursor)
         {
             var click = new[] { CreateMouse(2), CreateMouse(4), CreateMouse(2), CreateMouse(4) };
-            NativeMethods.SendInput(4, click, Marshal.SizeOf<NativeMethods.INPUT>());
+            _ = NativeMethods.SendInput(4, click, Marshal.SizeOf<NativeMethods.INPUT>());
             await Task.Delay(120);
             NativeMethods.GetCursorPos(out var pointer);
             locating = SelectionLocator.Locate(new PointInt32(pointer.X, pointer.Y));
@@ -70,8 +71,8 @@ public static class SelectionCapture
             {
                 // Some apps (Windows 11 Notepad) still show their Alt key tips after the hotkey and ignore Ctrl+C.
                 // Escape closes the tips. It is sent only after a failed first try so a normal lookup never sends it.
-                NativeMethods.SendInput(
-                    2, new[] { CreateKey(0x1B, false), CreateKey(0x1B, true) }, Marshal.SizeOf<NativeMethods.INPUT>());
+                _ = NativeMethods.SendInput(
+                    2, [CreateKey(0x1B, false), CreateKey(0x1B, true)], Marshal.SizeOf<NativeMethods.INPUT>());
                 await Task.Delay(80);
             }
 
@@ -117,9 +118,9 @@ public static class SelectionCapture
             return;
         }
 
-        NativeMethods.SendInput(
+        _ = NativeMethods.SendInput(
             2,
-            new[] { CreateKey(VkUnassigned, false), CreateKey(VkUnassigned, true) },
+            [CreateKey(VkUnassigned, false), CreateKey(VkUnassigned, true)],
             Marshal.SizeOf<NativeMethods.INPUT>());
     }
 
@@ -177,7 +178,7 @@ public static class SelectionCapture
 
         if (keys.Count > 0)
         {
-            NativeMethods.SendInput((uint)keys.Count, keys.ToArray(), Marshal.SizeOf<NativeMethods.INPUT>());
+            _ = NativeMethods.SendInput((uint)keys.Count, [.. keys], Marshal.SizeOf<NativeMethods.INPUT>());
         }
     }
 
@@ -192,7 +193,7 @@ public static class SelectionCapture
 
         foreach (var (virtualKey, isUp) in steps)
         {
-            NativeMethods.SendInput(1, new[] { CreateKey(virtualKey, isUp) }, Marshal.SizeOf<NativeMethods.INPUT>());
+            _ = NativeMethods.SendInput(1, [CreateKey(virtualKey, isUp)], Marshal.SizeOf<NativeMethods.INPUT>());
             await Task.Delay(12);
         }
     }

@@ -1,11 +1,15 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Input;
+
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+
+using Widi.ViewModels;
+
 using Windows.System;
 using Windows.UI.Core;
-using Widi.ViewModels;
 
 namespace Widi.Views;
 
@@ -28,6 +32,10 @@ public sealed partial class DictionaryPage : Page
     /// <summary>
     /// Gets the shared dictionary view model.
     /// </summary>
+    [SuppressMessage(
+        "Performance",
+        "CA1822:Mark members as static",
+        Justification = "Bound from XAML through an instance.")]
     public DictionaryViewModel ViewModel => App.Dictionary;
 
     /// <summary>

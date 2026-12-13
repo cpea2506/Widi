@@ -17,7 +17,7 @@ public record Language(string Code, string Name)
 }
 
 /// <summary>
-/// The LanguageCatalog supported by the translation service.
+/// The languages supported by the translation service.
 /// </summary>
 public static class LanguageCatalog
 {
@@ -40,12 +40,11 @@ public static class LanguageCatalog
         "cy:Welsh;xh:Xhosa;yi:Yiddish;yo:Yoruba;zu:Zulu";
 
     /// <summary>
-    /// All supported LanguageCatalog, sorted by name.
+    /// All supported languages, sorted by name.
     /// </summary>
-    public static List<Language> All { get; } = RawList.Split(';')
+    public static List<Language> All { get; } = [.. RawList.Split(';')
         .Select(ParseLanguage)
-        .OrderBy(language => language.Name)
-        .ToList();
+        .OrderBy(language => language.Name)];
 
     /// <summary>
     /// Finds a language by code, falling back to English.
@@ -70,26 +69,26 @@ public static class LanguageCatalog
 
     private static Language ParseLanguage(string pair)
     {
-        var separator = pair.IndexOf(':');
+        var separator = pair.IndexOf(':', StringComparison.Ordinal);
         return new Language(pair[..separator], pair[(separator + 1)..]);
     }
 
     // Google reports some legacy codes (iw, jw) and regional variants, so compare on the primary subtag.
     private static string Normalize(string code)
     {
-        code = code.ToLowerInvariant();
+        code = code.ToUpperInvariant();
 
-        if (code == "iw")
+        if (code == "IW")
         {
-            return "he";
+            return "HE";
         }
 
-        if (code == "jw")
+        if (code == "JW")
         {
-            return "jv";
+            return "JV";
         }
 
-        var dash = code.IndexOf('-');
+        var dash = code.IndexOf('-', StringComparison.Ordinal);
         return dash > 0 ? code[..dash] : code;
     }
 }

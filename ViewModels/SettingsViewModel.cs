@@ -1,19 +1,23 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+
 using CommunityToolkit.Mvvm.ComponentModel;
+
+using Widi.Models;
+
 using Windows.ApplicationModel;
 using Windows.Storage;
-using Widi.Models;
 
 namespace Widi.ViewModels;
 
 /// <summary>
-/// App settings: the two LanguageCatalog, mouse lookup and start with Windows. Saved in the local settings.
+/// App settings: the two languages, mouse lookup and start with Windows. Saved in the local settings.
 /// </summary>
 public partial class SettingsViewModel : ObservableObject
 {
     private const string StartupTaskId = "WidiStartup";
 
-    private bool isLoading = true;
+    private readonly bool isLoading = true;
     private bool isApplyingStartup;
 
     private SettingsViewModel()
@@ -34,6 +38,10 @@ public partial class SettingsViewModel : ObservableObject
     /// <summary>
     /// Gets every language the user can choose.
     /// </summary>
+    [SuppressMessage(
+        "Performance",
+        "CA1822:Mark members as static",
+        Justification = "Bound from XAML through an instance.")]
     public IReadOnlyList<Language> AllLanguages => LanguageCatalog.All;
 
     /// <summary>
@@ -75,7 +83,7 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (value is not null)
         {
-            Write("First", value.Code);
+            Write(nameof(First), value.Code);
         }
     }
 
@@ -83,7 +91,7 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (value is not null)
         {
-            Write("Second", value.Code);
+            Write(nameof(Second), value.Code);
         }
     }
 
@@ -132,17 +140,19 @@ public partial class SettingsViewModel : ObservableObject
             using var document = JsonDocument.Parse(File.ReadAllText(path));
             var root = document.RootElement;
 
-            if (root.TryGetProperty("First", out var first) && first.GetString() is { } firstCode)
+            if (root.TryGetProperty(nameof(First), out var first) && first.GetString() is { } firstCode)
             {
                 values["First"] = firstCode;
             }
 
-            if (root.TryGetProperty("Second", out var second) && second.GetString() is { } secondCode)
+            if (root.TryGetProperty(nameof(Second), out var second) && second.GetString() is { } secondCode)
             {
                 values["Second"] = secondCode;
             }
 
-            return root.TryGetProperty("StartWithWindows", out var start) && start.ValueKind == JsonValueKind.True;
+            var hasStart = root.TryGetProperty(nameof(StartWithWindows), out var start);
+
+            return hasStart && start.ValueKind == JsonValueKind.True;
         }
         catch
         {

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+
 using Widi.Models;
 
 namespace Widi.Services;
@@ -8,14 +9,14 @@ namespace Widi.Services;
 /// <summary>
 /// Talks to the public web endpoint of Google Translate (no API key, no documented daily quota).
 /// </summary>
-public static class Translator
+public static partial class Translator
 {
     private const int MaxAttempts = 3;
     private const int MaxCachedResults = 500;
     private const int MaxExamples = 5;
 
     private static readonly HttpClient Http = CreateClient();
-    private static readonly Dictionary<string, LookupResult> Cache = new();
+    private static readonly Dictionary<string, LookupResult> Cache = [];
 
     /// <summary>
     /// Detects the source language. When it is the first language the text is translated to the second language,
@@ -38,6 +39,9 @@ public static class Translator
 
         return result;
     }
+
+    [GeneratedRegex("<.*?>")]
+    private static partial Regex MarkupPattern();
 
     private static HttpClient CreateClient()
     {
@@ -82,8 +86,8 @@ public static class Translator
     {
         for (var attempt = 1; ; attempt++)
         {
-            using var content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("q", text) });
-            using var response = await Http.PostAsync(url, content, cancellationToken).ConfigureAwait(false);
+            using var content = new FormUrlEncodedContent([new KeyValuePair<string, string>("q", text)]);
+            using var response = await Http.PostAsync(new Uri(url), content, cancellationToken).ConfigureAwait(false);
 
             if (response.StatusCode != (HttpStatusCode)429)
             {
@@ -142,7 +146,7 @@ public static class Translator
         {
             foreach (var example in list.EnumerateArray())
             {
-                var line = Regex.Replace(GetString(example, "text"), "<.*?>", "");
+                var line = MarkupPattern().Replace(GetString(example, "text"), "");
 
                 if (line.Length > 0 && result.Examples.Count < MaxExamples)
                 {

@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+
 using Microsoft.UI.Windowing;
+
 using Windows.Graphics;
 
 namespace Widi.Services;
@@ -20,10 +22,10 @@ public static class SelectionLocator
     private const int MaxDistanceFromClick = 200;
 
     // Editors that keep the text in a hidden box. Their accessibility data does not describe the real selection.
-    private static readonly string[] UnreliableEditors = { "Code", "Code - Insiders", "Cursor", "VSCodium" };
+    private static readonly string[] UnreliableEditors = ["Code", "Code - Insiders", "Cursor", "VSCodium"];
 
     // Chromium builds its accessibility tree only after an assistive tool asked for it, so early attempts may fail.
-    private static readonly int[] ChromiumRetryDelays = { 150, 400, 900 };
+    private static readonly int[] ChromiumRetryDelays = [150, 400, 900];
 
     /// <summary>
     /// Finds the screen rectangle of the current selection.
@@ -61,7 +63,8 @@ public static class SelectionLocator
 
         var timeout = isChromium ? ChromiumTimeoutMilliseconds : TimeoutMilliseconds;
 
-        if (await Task.WhenAny(task, Task.Delay(timeout)) != task || task.Result is not { } located)
+        var located = await Task.WhenAny(task, Task.Delay(timeout)) == task ? await task : null;
+        if (located is null)
         {
             Logger.Write("Selection rectangle: no step produced a result in time.");
             return null;
@@ -80,7 +83,7 @@ public static class SelectionLocator
 
     private static string GetForegroundProcessName()
     {
-        NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out var processId);
+        _ = NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out var processId);
 
         try
         {
@@ -97,7 +100,7 @@ public static class SelectionLocator
     private static string GetWindowClass(nint hwnd)
     {
         var name = new System.Text.StringBuilder(128);
-        NativeMethods.GetClassName(hwnd, name, name.Capacity);
+        _ = NativeMethods.GetClassName(hwnd, name, name.Capacity);
 
         return name.ToString();
     }

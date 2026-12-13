@@ -1,5 +1,9 @@
+using System.Runtime.InteropServices;
+
 using Microsoft.UI.Dispatching;
 using Microsoft.Windows.AppLifecycle;
+
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
 namespace Widi;
 
@@ -31,11 +35,11 @@ public static class Program
             return 0;
         }
 
-        Microsoft.UI.Xaml.Application.Start(_ =>
+        Microsoft.UI.Xaml.Application.Start(parameters =>
         {
             SynchronizationContext.SetSynchronizationContext(
                 new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
-            new App();
+            _ = new App();
         });
 
         return 0;

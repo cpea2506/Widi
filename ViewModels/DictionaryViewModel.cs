@@ -8,7 +8,7 @@ namespace Widi.ViewModels;
 /// </summary>
 public partial class DictionaryViewModel : ObservableObject
 {
-    private readonly List<(string Text, bool Full)> history = new();
+    private readonly List<(string Text, bool Full)> history = [];
     private int index = -1;
 
     /// <summary>

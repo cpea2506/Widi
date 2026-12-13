@@ -1,10 +1,12 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
-using Windows.Graphics;
+
 using Widi.Services;
 using Widi.ViewModels;
 using Widi.Views;
+
+using Windows.Graphics;
 
 namespace Widi;
 

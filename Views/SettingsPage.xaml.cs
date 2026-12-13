@@ -1,4 +1,7 @@
+using System.Diagnostics.CodeAnalysis;
+
 using Microsoft.UI.Xaml.Controls;
+
 using Widi.ViewModels;
 
 namespace Widi.Views;
@@ -19,5 +22,9 @@ public sealed partial class SettingsPage : Page
     /// <summary>
     /// Gets the shared settings view model.
     /// </summary>
+    [SuppressMessage(
+        "Performance",
+        "CA1822:Mark members as static",
+        Justification = "Bound from XAML through an instance.")]
     public SettingsViewModel ViewModel => SettingsViewModel.Instance;
 }

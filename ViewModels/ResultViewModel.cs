@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+
 using Widi.Models;
 using Widi.Services;
 
@@ -9,9 +10,9 @@ namespace Widi.ViewModels;
 /// </summary>
 public partial class ResultViewModel : ObservableObject
 {
-    private static readonly List<PartOfSpeechEntry> NoEntries = new();
-    private static readonly List<DefinitionEntry> NoDefinitions = new();
-    private static readonly List<string> NoLines = new();
+    private static readonly List<PartOfSpeechEntry> NoEntries = [];
+    private static readonly List<DefinitionEntry> NoDefinitions = [];
+    private static readonly List<string> NoLines = [];
 
     private int version;
 

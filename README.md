@@ -31,8 +31,9 @@ The screenshots show the dark theme. The app follows the Windows theme.
 ## Features
 
 - Menu bar with File, Edit, View, Go, Window and Help menus, like a macOS app.
-- Look up a word for the full entry (translation, definitions, examples) or translate it only.
-- Back and forward history of your lookups.
+- Search as you type: the result follows the search box about 350 ms after you stop typing. Recent results are cached in memory, and a lookup that is still running is cancelled when the text changes.
+- The View menu chooses the full entry (translation, definitions, examples) or the translation only.
+- Back and forward history. An entry is added when you press Enter, when the text stays unchanged for 1.5 seconds after a result, or when the search box loses focus.
 - Quick Look popup that opens at the bottom right of the selected text. It closes with Esc or a click outside.
 - Global hotkeys: `Ctrl+Alt+D` looks up the selection and `Ctrl+Alt+T` translates it.
 - `Ctrl+Alt+click` looks up the word under the pointer while you still hold the keys.
@@ -88,8 +89,8 @@ Certificate files are ignored by git and must never be committed.
 | `Ctrl+Alt+D` | Look up the selection in any app |
 | `Ctrl+Alt+T` | Translate the selection in any app |
 | `Ctrl+Alt+click` | Look up the word under the pointer |
-| `Enter` | Look up the text in the search box |
-| `Ctrl+Enter` | Translate the text in the search box |
+| `Enter` | Look up the text in the search box at once |
+| `Ctrl+Enter` | Translate the text in the search box at once (translation only) |
 | `Ctrl+L` or `Ctrl+F` | Focus the search box |
 | `Alt+Left` and `Alt+Right` | Back and forward |
 | `Ctrl+,` | Open Settings |
@@ -103,6 +104,7 @@ Closing the main window hides it to the tray. Use Quit from the tray menu or `Ct
 
 - Elevated (administrator) windows cannot be looked up with `Ctrl+Alt+click`, because Windows blocks input hooks from a normal app. The app would need the `uiAccess` permission for that.
 - Firefox and VS Code do not report where the selection is. The popup opens below and to the right of the pointer instead of at the selection. In other apps the position comes from UI Automation, the accessibility caret or the Win32 caret.
+- While an input method (such as Vietnamese Telex) is composing text, the search waits until the composition ends.
 - The text is read by sending `Ctrl+C` to the app, and the old clipboard text is restored afterwards.
 - The UI tests in `tests` drive a real desktop with injected mouse and keyboard input. They need an unlocked, idle desktop, so they are not run in CI.
 

@@ -4,7 +4,7 @@ namespace Widi.Services;
 
 /// <summary>
 /// Win32 declarations for the tray icon, global hotkeys, clipboard and input synthesis.
-/// Names, fields and layouts deliberately follow the NativeMethods headers so that marshaling works, which is why
+/// Names, fields and layouts deliberately follow the native headers so that marshaling works, which is why
 /// this class does not follow the .NET naming rules.
 /// </summary>
 internal static class NativeMethods

@@ -12,30 +12,39 @@ namespace Widi.Services;
 public static partial class Translator
 {
     private const int MaxAttempts = 3;
-    private const int MaxCachedResults = 500;
+    private const int CachedResultCount = 50;
     private const int MaxExamples = 5;
 
     private static readonly HttpClient Http = CreateClient();
-    private static readonly Dictionary<string, LookupResult> Cache = [];
+    private static readonly RecentCache<LookupResult> Cache = new(CachedResultCount);
 
     /// <summary>
     /// Detects the source language. When it is the first language the text is translated to the second language,
     /// otherwise it is translated to the first language.
     /// </summary>
     /// <param name="text">The text to look up.</param>
-    /// <param name="first">The code of the first (usually NativeMethods) language.</param>
+    /// <param name="first">The code of the first (usually native) language.</param>
     /// <param name="second">The code of the second language.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The parsed translation result.</returns>
     public static async Task<LookupResult> Run(
         string text, string first, string second, CancellationToken cancellationToken = default)
     {
+        var key = $"{first}\u0001{second}\u0001{text}";
+
+        if (Cache.TryGet(key, out var cached) && cached is not null)
+        {
+            return cached;
+        }
+
         var result = await Fetch(text, second, cancellationToken).ConfigureAwait(false);
 
         if (!LanguageCatalog.AreSame(result.SourceCode, first) && !LanguageCatalog.AreSame(result.TargetCode, first))
         {
             result = await Fetch(text, first, cancellationToken).ConfigureAwait(false);
         }
+
+        Cache.Set(key, result);
 
         return result;
     }
@@ -53,33 +62,11 @@ public static partial class Translator
 
     private static async Task<LookupResult> Fetch(string text, string targetCode, CancellationToken cancellationToken)
     {
-        var key = targetCode + "\u0001" + text;
-
-        lock (Cache)
-        {
-            if (Cache.TryGetValue(key, out var cached))
-            {
-                return cached;
-            }
-        }
-
         var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
             Uri.EscapeDataString(targetCode) + "&dt=t&dt=bd&dt=md&dt=ex&dt=rm&dj=1";
         var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
 
-        var result = Parse(json, text, targetCode);
-
-        lock (Cache)
-        {
-            if (Cache.Count > MaxCachedResults)
-            {
-                Cache.Clear();
-            }
-
-            Cache[key] = result;
-        }
-
-        return result;
+        return Parse(json, text, targetCode);
     }
 
     private static async Task<string> Post(string url, string text, CancellationToken cancellationToken)

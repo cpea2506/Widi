@@ -53,6 +53,21 @@ public sealed partial class DictionaryPage : Page
         args.Handled = true;
     }
 
+    private void QueryBox_TextCompositionStarted(TextBox sender, TextCompositionStartedEventArgs args)
+    {
+        ViewModel.IsComposing = true;
+    }
+
+    private void QueryBox_TextCompositionEnded(TextBox sender, TextCompositionEndedEventArgs args)
+    {
+        ViewModel.EndComposition();
+    }
+
+    private void QueryBox_LostFocus(object sender, RoutedEventArgs e)
+    {
+        ViewModel.CommitHistory();
+    }
+
     private void QueryBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != VirtualKey.Enter)

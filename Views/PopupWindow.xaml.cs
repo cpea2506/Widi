@@ -95,6 +95,7 @@ public sealed partial class PopupWindow : Window
             TaskScheduler.Default);
         Logger.Write($"Popup shown. Foreground now: {NativeMethods.GetForegroundTitle()}");
         StartDismissWatch();
+        Result.Clear();
         await Result.Run(selection, full);
     }
 

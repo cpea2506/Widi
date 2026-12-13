@@ -10,11 +10,14 @@ namespace Widi.ViewModels;
 /// </summary>
 public partial class ResultViewModel : ObservableObject
 {
+    private const int BusyDelayMilliseconds = 150;
+
     private static readonly List<PartOfSpeechEntry> NoEntries = [];
     private static readonly List<DefinitionEntry> NoDefinitions = [];
     private static readonly List<string> NoLines = [];
 
     private int version;
+    private int runningVersion;
 
     /// <summary>
     /// Gets the text shown while no lookup has run.
@@ -132,39 +135,49 @@ public partial class ResultViewModel : ObservableObject
     public bool HasHint => !IsBusy && !HasError && !HasResult;
 
     /// <summary>
-    /// Runs a lookup. A newer lookup that starts meanwhile wins over this one.
+    /// Runs a lookup and keeps the previous result visible until the new one arrives. A newer lookup that starts
+    /// meanwhile wins over this one.
     /// </summary>
     /// <param name="text">The text to look up.</param>
     /// <param name="full">True for the full entry, false for the translation only.</param>
-    /// <returns>A task that completes when the lookup has finished.</returns>
-    public async Task Run(string text, bool full)
+    /// <param name="cancellationToken">Cancels the lookup, for example when the user keeps typing.</param>
+    /// <returns>True when this lookup produced the result that is shown now.</returns>
+    public async Task<bool> Run(string text, bool full, CancellationToken cancellationToken = default)
     {
         text = text.Trim();
 
         if (text.Length == 0)
         {
-            return;
+            return false;
         }
 
         var current = ++version;
-        Result = null;
+        runningVersion = current;
         Error = "";
-        IsBusy = true;
+
+        _ = ShowBusyAfterDelay(current, cancellationToken);
 
         try
         {
             var settings = SettingsViewModel.Instance;
             var first = (settings.First ?? LanguageCatalog.Get("en")).Code;
             var second = (settings.Second ?? LanguageCatalog.Get("vi")).Code;
-            var result = await Translator.Run(text, first, second);
+            var result = await Translator.Run(text, first, second, cancellationToken);
 
             if (current != version)
             {
-                return;
+                return false;
             }
 
             IsFull = full;
             Result = result;
+
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            // A cancelled lookup is not an error, because a newer one replaced it.
+            return false;
         }
         catch (Exception exception)
         {
@@ -172,19 +185,52 @@ public partial class ResultViewModel : ObservableObject
             {
                 Error = exception.Message;
             }
+
+            return false;
         }
         finally
         {
             if (current == version)
             {
+                runningVersion = 0;
                 IsBusy = false;
             }
         }
+    }
+
+    /// <summary>
+    /// Removes the result, the error and the progress, and drops any lookup that is still running.
+    /// </summary>
+    public void Clear()
+    {
+        version++;
+        runningVersion = 0;
+        Error = "";
+        IsBusy = false;
+        Result = null;
     }
 
     partial void OnResultChanged(LookupResult? value)
     {
         // Every derived property depends on the result, so refresh all of them.
         OnPropertyChanged(string.Empty);
+    }
+
+    private async Task ShowBusyAfterDelay(int request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(BusyDelayMilliseconds, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        // Short lookups finish before this point, and a spinner that flashes for them looks like flicker.
+        if (runningVersion == request)
+        {
+            IsBusy = true;
+        }
     }
 }

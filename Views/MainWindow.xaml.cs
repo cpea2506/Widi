@@ -197,12 +197,12 @@ public sealed partial class MainWindow : Window
 
     private void FullEntry_Click(object sender, RoutedEventArgs e)
     {
-        App.Dictionary.Result.IsFull = true;
+        App.Dictionary.IsFullEntry = true;
     }
 
     private void TranslationOnly_Click(object sender, RoutedEventArgs e)
     {
-        App.Dictionary.Result.IsFull = false;
+        App.Dictionary.IsFullEntry = false;
     }
 
     private void Back_Click(object sender, RoutedEventArgs e)

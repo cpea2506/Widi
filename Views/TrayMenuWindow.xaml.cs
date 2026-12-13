@@ -11,7 +11,7 @@ namespace Widi.Views;
 
 /// <summary>
 /// A tiny borderless window that hosts the <see cref="MenuFlyout"/> of the tray icon. This way the menu follows
-/// the app theme, dark mode and Windows 11 styling instead of the NativeMethods Win32 popup menu.
+/// the app theme, dark mode and Windows 11 styling instead of the native Win32 popup menu.
 /// </summary>
 public sealed partial class TrayMenuWindow : Window
 {

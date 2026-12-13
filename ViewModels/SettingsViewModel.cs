@@ -45,7 +45,7 @@ public partial class SettingsViewModel : ObservableObject
     public IReadOnlyList<Language> AllLanguages => LanguageCatalog.All;
 
     /// <summary>
-    /// Gets or sets the first (usually NativeMethods) language.
+    /// Gets or sets the first (usually native) language.
     /// </summary>
     [ObservableProperty]
     public partial Language First { get; set; }

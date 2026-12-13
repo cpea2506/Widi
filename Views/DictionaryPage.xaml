@@ -24,8 +24,6 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-        <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
 
       <Button
@@ -51,22 +49,11 @@
         AutomationProperties.AutomationId="QueryTextBox"
         AutomationProperties.Name="Word or phrase"
         KeyDown="QueryBox_KeyDown"
+        LostFocus="QueryBox_LostFocus"
         PlaceholderText="Word or phrase  (Ctrl+L to focus)"
+        TextCompositionEnded="QueryBox_TextCompositionEnded"
+        TextCompositionStarted="QueryBox_TextCompositionStarted"
         Text="{x:Bind ViewModel.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-      <Button
-        Grid.Column="3"
-        AutomationProperties.AutomationId="LookUpButton"
-        Command="{x:Bind ViewModel.LookUpCommand}"
-        Content="Look up"
-        Style="{StaticResource AccentButtonStyle}"
-        ToolTipService.ToolTip="Look up the full dictionary entry (Enter)" />
-      <Button
-        Grid.Column="4"
-        AutomationProperties.AutomationId="TranslateButton"
-        Command="{x:Bind ViewModel.TranslateCommand}"
-        Content="Translate"
-        ToolTipService.ToolTip="Translate only (Ctrl+Enter)" />
     </Grid>
 
     <Border
@@ -79,5 +66,3 @@
     </Border>
   </Grid>
 </Page>
-
-

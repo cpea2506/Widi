@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Widi (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Widi (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

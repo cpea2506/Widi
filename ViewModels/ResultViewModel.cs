@@ -14,7 +14,8 @@ public partial class ResultViewModel : ObservableObject
 
     private static readonly List<PartOfSpeechEntry> NoEntries = [];
     private static readonly List<DefinitionEntry> NoDefinitions = [];
-    private static readonly List<string> NoLines = [];
+    private static readonly List<ExampleLine> NoExamples = [];
+    private static readonly List<ThesaurusGroup> NoThesaurus = [];
 
     private int version;
     private int runningVersion;
@@ -107,7 +108,17 @@ public partial class ResultViewModel : ObservableObject
     /// <summary>
     /// Gets the example sentences.
     /// </summary>
-    public List<string> Examples => Result?.Examples ?? NoLines;
+    public List<ExampleLine> Examples => Result?.Examples ?? NoExamples;
+
+    /// <summary>
+    /// Gets the synonyms and antonyms.
+    /// </summary>
+    public List<ThesaurusGroup> Thesaurus => Result?.Thesaurus ?? NoThesaurus;
+
+    /// <summary>
+    /// Gets a value indicating whether synonyms or antonyms exist.
+    /// </summary>
+    public bool HasThesaurus => Result?.HasThesaurus ?? false;
 
     /// <summary>
     /// Gets a value indicating whether a result exists.

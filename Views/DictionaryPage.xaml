@@ -56,13 +56,34 @@
         Text="{x:Bind ViewModel.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
     </Grid>
 
-    <Border
-      Grid.Row="1"
-      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-      BorderThickness="1"
-      CornerRadius="{ThemeResource OverlayCornerRadius}">
-      <views:ResultView ViewModel="{x:Bind ViewModel.Result, Mode=OneTime}" />
-    </Border>
+    <Grid Grid.Row="1" ColumnSpacing="12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="200" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <Border
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="{ThemeResource OverlayCornerRadius}">
+        <ListView
+          AutomationProperties.AutomationId="SimilarWords"
+          AutomationProperties.Name="Similar words"
+          IsItemClickEnabled="True"
+          ItemClick="Suggestion_ItemClick"
+          ItemsSource="{x:Bind ViewModel.Suggestions, Mode=OneTime}"
+          SelectionMode="None" />
+      </Border>
+
+      <Border
+        Grid.Column="1"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="{ThemeResource OverlayCornerRadius}">
+        <views:ResultView ViewModel="{x:Bind ViewModel.Result, Mode=OneTime}" />
+      </Border>
+    </Grid>
   </Grid>
 </Page>

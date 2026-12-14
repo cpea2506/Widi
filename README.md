@@ -33,6 +33,14 @@ The screenshots show the dark theme. The app follows the Windows theme.
 - Menu bar with File, Edit, View, Go, Window and Help menus, like a macOS app.
 - Search as you type: the result follows the search box about 350 ms after you stop typing. Recent results are cached in memory, and a lookup that is still running is cancelled when the text changes.
 - The View menu chooses the full entry (translation, definitions, examples) or the translation only.
+- A list of similar words on the left follows what you type (Datamuse). Click a word to look it up.
+- Part-of-speech labels follow your first language. Each example sentence is shown with its translation.
+- Definitions show subject and register labels (for example Mathematics or informal) when the source has them.
+- Synonyms and antonyms for English words, grouped by part of speech (Free Dictionary and Datamuse).
+- A Translate page, like Google Translate: pick the languages (or detect the source), swap them, and the translation follows what you type.
+- Screenshot lookup: press `Ctrl+Alt+S`, drag over text anywhere on the screen, and the text is read with Windows OCR and looked up.
+- All three global shortcuts can be changed in Settings.
+- Optional automatic update: the app checks GitHub releases about once a day and opens the new MSIX in App Installer.
 - Back and forward history. An entry is added when you press Enter, when the text stays unchanged for 1.5 seconds after a result, or when the search box loses focus.
 - Quick Look popup that opens at the bottom right of the selected text. It closes with Esc or a click outside.
 - Global hotkeys: `Ctrl+Alt+D` looks up the selection and `Ctrl+Alt+T` translates it.

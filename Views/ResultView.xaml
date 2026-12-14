@@ -15,6 +15,24 @@
         Text="{x:Bind Mode=OneTime}" />
     </DataTemplate>
 
+    <DataTemplate x:Key="ExampleTemplate" x:DataType="models:ExampleLine">
+      <StackPanel Margin="0,0,0,6" Spacing="1">
+        <TextBlock
+          IsTextSelectionEnabled="True"
+          views:LookUpMenu.Enabled="True"
+          Style="{StaticResource BodyTextBlockStyle}"
+          Text="{x:Bind Text, Mode=OneTime}" />
+        <TextBlock
+          Margin="16,0,0,0"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          IsTextSelectionEnabled="True"
+          views:LookUpMenu.Enabled="True"
+          Style="{StaticResource BodyTextBlockStyle}"
+          Text="{x:Bind Translation, Mode=OneTime}"
+          Visibility="{x:Bind HasTranslation, Mode=OneTime}" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate x:Key="PartOfSpeechTemplate" x:DataType="models:PartOfSpeechEntry">
       <StackPanel Margin="0,12,0,0" Spacing="2">
         <TextBlock
@@ -26,8 +44,37 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate x:Key="ThesaurusTemplate" x:DataType="models:ThesaurusGroup">
+      <StackPanel Margin="0,12,0,0" Spacing="2">
+        <TextBlock
+          FontStyle="Italic"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          Style="{StaticResource BodyStrongTextBlockStyle}"
+          Text="{x:Bind Header, Mode=OneTime}" />
+        <TextBlock
+          IsTextSelectionEnabled="True"
+          views:LookUpMenu.Enabled="True"
+          Style="{StaticResource BodyTextBlockStyle}"
+          Text="{x:Bind SynonymLine, Mode=OneTime}"
+          TextWrapping="Wrap"
+          Visibility="{x:Bind HasSynonyms, Mode=OneTime}" />
+        <TextBlock
+          IsTextSelectionEnabled="True"
+          views:LookUpMenu.Enabled="True"
+          Style="{StaticResource BodyTextBlockStyle}"
+          Text="{x:Bind AntonymLine, Mode=OneTime}"
+          TextWrapping="Wrap"
+          Visibility="{x:Bind HasAntonyms, Mode=OneTime}" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate x:Key="DefinitionLineTemplate" x:DataType="models:DefinitionLine">
       <StackPanel Spacing="2">
+        <TextBlock
+          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+          Style="{StaticResource CaptionTextBlockStyle}"
+          Text="{x:Bind Labels, Mode=OneTime}"
+          Visibility="{x:Bind HasLabels, Mode=OneTime}" />
         <TextBlock
           IsTextSelectionEnabled="True"
           views:LookUpMenu.Enabled="True"
@@ -166,6 +213,7 @@
 
           <ItemsControl ItemTemplate="{StaticResource PartOfSpeechTemplate}" ItemsSource="{x:Bind ViewModel.Entries, Mode=OneWay}" />
           <ItemsControl ItemTemplate="{StaticResource DefinitionTemplate}" ItemsSource="{x:Bind ViewModel.Definitions, Mode=OneWay}" />
+          <ItemsControl ItemTemplate="{StaticResource ThesaurusTemplate}" ItemsSource="{x:Bind ViewModel.Thesaurus, Mode=OneWay}" />
 
           <StackPanel
             Margin="0,12,0,0"
@@ -176,7 +224,7 @@
               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
               Style="{StaticResource BodyStrongTextBlockStyle}"
               Text="Examples" />
-            <ItemsControl ItemTemplate="{StaticResource LineTemplate}" ItemsSource="{x:Bind ViewModel.Examples, Mode=OneWay}" />
+            <ItemsControl ItemTemplate="{StaticResource ExampleTemplate}" ItemsSource="{x:Bind ViewModel.Examples, Mode=OneWay}" />
           </StackPanel>
         </StackPanel>
       </Grid>

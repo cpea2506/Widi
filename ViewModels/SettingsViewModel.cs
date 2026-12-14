@@ -2,8 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using Widi.Models;
+using Widi.Services;
 
 using Windows.ApplicationModel;
 using Windows.Storage;
@@ -16,8 +18,10 @@ namespace Widi.ViewModels;
 public partial class SettingsViewModel : ObservableObject
 {
     private const string StartupTaskId = "WidiStartup";
+    private const string LastUpdateCheckKey = "LastUpdateCheck";
 
     private readonly bool isLoading = true;
+    private UpdateInfo? pendingUpdate;
     private bool isApplyingStartup;
 
     private SettingsViewModel()
@@ -26,14 +30,132 @@ public partial class SettingsViewModel : ObservableObject
         First = LanguageCatalog.Get(Read("First", "en"));
         Second = LanguageCatalog.Get(Read("Second", "vi"));
         MouseLookupEnabled = Read("MouseLookup", "1") == "1";
+        AutoUpdate = Read("AutoUpdate", "1") == "1";
+        LookupHotkey = Hotkey.Parse(Read(nameof(LookupHotkey), ""), DefaultLookup);
+        TranslateHotkey = Hotkey.Parse(Read(nameof(TranslateHotkey), ""), DefaultTranslate);
+        ScreenshotHotkey = Hotkey.Parse(Read(nameof(ScreenshotHotkey), ""), DefaultScreenshot);
         isLoading = false;
         _ = migratedStartup ? ApplyStartup(true) : RefreshStartup();
     }
 
     /// <summary>
+    /// Gets the default shortcut that looks up the selection.
+    /// </summary>
+    public static Hotkey DefaultLookup { get; } = new(Hotkey.Control | Hotkey.Alt, 'D');
+
+    /// <summary>
+    /// Gets the default shortcut that translates the selection.
+    /// </summary>
+    public static Hotkey DefaultTranslate { get; } = new(Hotkey.Control | Hotkey.Alt, 'T');
+
+    /// <summary>
+    /// Gets the default shortcut that looks up text from a screen region.
+    /// </summary>
+    public static Hotkey DefaultScreenshot { get; } = new(Hotkey.Control | Hotkey.Alt, 'S');
+
+    /// <summary>
     /// Gets the single shared instance.
     /// </summary>
     public static SettingsViewModel Instance { get; } = new();
+
+    /// <summary>
+    /// Gets or sets the shortcut that looks up the selection.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LookupHotkeyText))]
+    public partial Hotkey LookupHotkey { get; set; }
+
+    /// <summary>
+    /// Gets or sets the shortcut that translates the selection.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TranslateHotkeyText))]
+    public partial Hotkey TranslateHotkey { get; set; }
+
+    /// <summary>
+    /// Gets or sets the shortcut that looks up text from a screen region.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ScreenshotHotkeyText))]
+    public partial Hotkey ScreenshotHotkey { get; set; }
+
+    /// <summary>
+    /// Gets or sets the warning shown when a shortcut could not be registered.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHotkeyMessage))]
+    public partial string HotkeyMessage { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the app looks for a new release about once a day.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool AutoUpdate { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the result of the last update check.
+    /// </summary>
+    [ObservableProperty]
+    public partial string UpdateMessage { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a newer release is ready to install.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstallUpdateCommand))]
+    public partial bool IsUpdateAvailable { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a check or download is running.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand), nameof(InstallUpdateCommand))]
+    public partial bool IsUpdateBusy { get; set; }
+
+    /// <summary>
+    /// Gets the version of the running app, for example "Version 1.2.0".
+    /// </summary>
+    public static string VersionText => "Version " + Updater.CurrentVersion();
+
+    /// <summary>
+    /// Checks for a new release when the daily check is due. Used when the app starts.
+    /// </summary>
+    /// <returns>A task that completes when the check has finished.</returns>
+    public async Task CheckForUpdatesIfDue()
+    {
+        if (!AutoUpdate)
+        {
+            return;
+        }
+
+        if (long.TryParse(Read(LastUpdateCheckKey, "0"), out var ticks)
+            && DateTime.UtcNow - new DateTime(ticks, DateTimeKind.Utc) < TimeSpan.FromHours(24))
+        {
+            return;
+        }
+
+        await CheckForUpdates();
+    }
+
+    /// <summary>
+    /// Gets the display text of the look up shortcut.
+    /// </summary>
+    public string LookupHotkeyText => LookupHotkey.ToString();
+
+    /// <summary>
+    /// Gets the display text of the translate shortcut.
+    /// </summary>
+    public string TranslateHotkeyText => TranslateHotkey.ToString();
+
+    /// <summary>
+    /// Gets the display text of the screenshot shortcut.
+    /// </summary>
+    public string ScreenshotHotkeyText => ScreenshotHotkey.ToString();
+
+    /// <summary>
+    /// Gets a value indicating whether a shortcut warning exists.
+    /// </summary>
+    public bool HasHotkeyMessage => HotkeyMessage.Length > 0;
 
     /// <summary>
     /// Gets every language the user can choose.
@@ -92,6 +214,30 @@ public partial class SettingsViewModel : ObservableObject
         if (value is not null)
         {
             Write(nameof(Second), value.Code);
+        }
+    }
+
+    partial void OnLookupHotkeyChanged(Hotkey value)
+    {
+        if (value is not null)
+        {
+            Write(nameof(LookupHotkey), value.Serialize());
+        }
+    }
+
+    partial void OnTranslateHotkeyChanged(Hotkey value)
+    {
+        if (value is not null)
+        {
+            Write(nameof(TranslateHotkey), value.Serialize());
+        }
+    }
+
+    partial void OnScreenshotHotkeyChanged(Hotkey value)
+    {
+        if (value is not null)
+        {
+            Write(nameof(ScreenshotHotkey), value.Serialize());
         }
     }
 
@@ -189,6 +335,74 @@ public partial class SettingsViewModel : ObservableObject
         {
             // Not being able to save a setting must not break the UI.
         }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanCheck))]
+    private async Task CheckForUpdates()
+    {
+        IsUpdateBusy = true;
+        UpdateMessage = "Checking for updates…";
+
+        try
+        {
+            var found = await Updater.Check();
+
+            Write(LastUpdateCheckKey, DateTime.UtcNow.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            pendingUpdate = found;
+            IsUpdateAvailable = found is not null;
+            UpdateMessage = found is null
+                ? "Dictionary is up to date."
+                : $"Version {found.Version} is available.";
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            UpdateMessage = "Could not check for updates: " + exception.Message;
+        }
+        finally
+        {
+            IsUpdateBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanInstall))]
+    private async Task InstallUpdate()
+    {
+        if (pendingUpdate is null)
+        {
+            return;
+        }
+
+        IsUpdateBusy = true;
+        UpdateMessage = "Downloading…";
+
+        try
+        {
+            await Updater.Install(pendingUpdate);
+            UpdateMessage = "The installer is open. Finish it to update Dictionary.";
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            UpdateMessage = "Could not install the update: " + exception.Message;
+        }
+        finally
+        {
+            IsUpdateBusy = false;
+        }
+    }
+
+    private bool CanCheck()
+    {
+        return !IsUpdateBusy;
+    }
+
+    private bool CanInstall()
+    {
+        return IsUpdateAvailable && !IsUpdateBusy;
+    }
+
+    partial void OnAutoUpdateChanged(bool value)
+    {
+        Write("AutoUpdate", value ? "1" : "0");
     }
 
     private async Task RefreshStartup()

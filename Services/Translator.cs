@@ -37,16 +37,88 @@ public static partial class Translator
             return cached;
         }
 
-        var result = await Fetch(text, second, cancellationToken).ConfigureAwait(false);
+        var result = await Fetch(text, second, first, cancellationToken).ConfigureAwait(false);
 
         if (!LanguageCatalog.AreSame(result.SourceCode, first) && !LanguageCatalog.AreSame(result.TargetCode, first))
         {
-            result = await Fetch(text, first, cancellationToken).ConfigureAwait(false);
+            result = await Fetch(text, first, first, cancellationToken).ConfigureAwait(false);
         }
+
+        var thesaurus = IsEnglishWord(result)
+            ? Thesaurus.Get(text, cancellationToken)
+            : Task.FromResult<List<ThesaurusGroup>>([]);
+
+        await TranslateExamples(result, first, second, cancellationToken).ConfigureAwait(false);
+        result.Thesaurus.AddRange(await thesaurus.ConfigureAwait(false));
 
         Cache.Set(key, result);
 
         return result;
+    }
+
+    /// <summary>
+    /// Translates a whole sentence or paragraph, like the Google Translate page.
+    /// </summary>
+    /// <param name="text">The text to translate.</param>
+    /// <param name="sourceCode">The source language code, or "auto" to detect it.</param>
+    /// <param name="targetCode">The target language code.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The translation, its transliteration and the detected source language code.</returns>
+    public static async Task<LookupResult> Sentence(
+        string text, string sourceCode, string targetCode, CancellationToken cancellationToken = default)
+    {
+        var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" +
+            Uri.EscapeDataString(sourceCode) + "&tl=" + Uri.EscapeDataString(targetCode) + "&dt=t&dt=rm&dj=1";
+        var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
+        var result = Parse(json, text, targetCode);
+
+        if (result.SourceCode.Length == 0)
+        {
+            result.SourceCode = sourceCode;
+        }
+
+        return result;
+    }
+
+    private static bool IsEnglishWord(LookupResult result)
+    {
+        return LanguageCatalog.AreSame(result.SourceCode, "en") && !result.Text.Any(char.IsWhiteSpace);
+    }
+
+    private static async Task TranslateExamples(
+        LookupResult result, string first, string second, CancellationToken cancellationToken)
+    {
+        if (result.Examples.Count == 0)
+        {
+            return;
+        }
+
+        // Examples are written in the language of the word. Translate them to the other configured language.
+        var target = LanguageCatalog.AreSame(result.SourceCode, first) ? second : first;
+        var translations = await Task.WhenAll(result.Examples.Select(example => TranslateLine(example.Text, target, cancellationToken)))
+            .ConfigureAwait(false);
+
+        for (var index = 0; index < translations.Length; index++)
+        {
+            result.Examples[index] = result.Examples[index] with { Translation = translations[index] };
+        }
+    }
+
+    private static async Task<string> TranslateLine(string text, string targetCode, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+                Uri.EscapeDataString(targetCode) + "&dt=t&dj=1";
+            var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
+
+            return Parse(json, text, targetCode).Translation;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // A missing example translation must not fail the whole lookup.
+            return "";
+        }
     }
 
     [GeneratedRegex("<.*?>")]
@@ -60,10 +132,13 @@ public static partial class Translator
         return client;
     }
 
-    private static async Task<LookupResult> Fetch(string text, string targetCode, CancellationToken cancellationToken)
+    private static async Task<LookupResult> Fetch(
+        string text, string targetCode, string labelCode, CancellationToken cancellationToken)
     {
+        // hl sets the language of labels such as "noun", which always follow the first language.
         var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
-            Uri.EscapeDataString(targetCode) + "&dt=t&dt=bd&dt=md&dt=ex&dt=rm&dj=1";
+            Uri.EscapeDataString(targetCode) + "&hl=" + Uri.EscapeDataString(labelCode) +
+            "&dt=t&dt=bd&dt=md&dt=ex&dt=rm&dj=1";
         var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
 
         return Parse(json, text, targetCode);
@@ -137,7 +212,7 @@ public static partial class Translator
 
                 if (line.Length > 0 && result.Examples.Count < MaxExamples)
                 {
-                    result.Examples.Add("• " + line);
+                    result.Examples.Add(new ExampleLine(line, ""));
                 }
             }
         }
@@ -189,10 +264,36 @@ public static partial class Translator
             var example = GetString(gloss, "example");
             var quoted = example.Length > 0 ? "“" + example + "”" : "";
 
-            entry.Items.Add(new DefinitionLine($"{entry.Items.Count + 1}.  {GetString(gloss, "gloss")}", quoted));
+            entry.Items.Add(new DefinitionLine(
+                $"{entry.Items.Count + 1}.  {GetString(gloss, "gloss")}", quoted, GetLabels(gloss)));
         }
 
         return entry;
+    }
+
+    /// <summary>
+    /// Joins the subject (Mathematics, Physics, Computing…), register and region labels of one definition.
+    /// </summary>
+    private static string GetLabels(JsonElement gloss)
+    {
+        if (!gloss.TryGetProperty("label_info", out var info) || info.ValueKind != JsonValueKind.Object)
+        {
+            return "";
+        }
+
+        var labels = new List<string>();
+
+        foreach (var kind in info.EnumerateObject())
+        {
+            if (kind.Value.ValueKind != JsonValueKind.Array)
+            {
+                continue;
+            }
+
+            labels.AddRange(kind.Value.EnumerateArray().Select(label => label.GetString() ?? "").Where(label => label.Length > 0));
+        }
+
+        return string.Join(" · ", labels);
     }
 
     private static string GetString(JsonElement element, string name)

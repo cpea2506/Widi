@@ -3,6 +3,8 @@ using System.Runtime.InteropServices;
 
 using Microsoft.UI.Dispatching;
 
+using Widi.Models;
+
 namespace Widi.Services;
 
 /// <summary>
@@ -13,6 +15,7 @@ public sealed partial class TrayService : IDisposable
 {
     private const int LookupHotkeyId = 1;
     private const int TranslateHotkeyId = 2;
+    private const int ScreenshotHotkeyId = 3;
     private const uint TrayCallbackMessage = NativeMethods.WM_APP + 1;
     private const int VkControl = 0x11;
     private const int VkAlt = 0x12;
@@ -63,11 +66,6 @@ public sealed partial class TrayService : IDisposable
         }
 
         Logger.Write($"Tray window {hwnd}");
-        var hotkeyModifiers = NativeMethods.MOD_CONTROL | NativeMethods.MOD_ALT | NativeMethods.MOD_NOREPEAT;
-        var lookupRegistered = NativeMethods.RegisterHotKey(hwnd, LookupHotkeyId, hotkeyModifiers, 'D');
-        var translateRegistered = NativeMethods.RegisterHotKey(hwnd, TranslateHotkeyId, hotkeyModifiers, 'T');
-
-        Logger.Write($"Hotkeys registered: {lookupRegistered}, {translateRegistered}");
         StartMouseHookThread();
         RegisterRawMouse();
 
@@ -75,11 +73,43 @@ public sealed partial class TrayService : IDisposable
         {
             _ = RetryAddIcon();
         }
+    }
 
-        if (!lookupRegistered || !translateRegistered)
+    /// <summary>
+    /// Registers the three global shortcuts, replacing the earlier ones.
+    /// </summary>
+    /// <param name="lookup">The shortcut that looks up the selection.</param>
+    /// <param name="translate">The shortcut that translates the selection.</param>
+    /// <param name="screenshot">The shortcut that looks up text from a screen region.</param>
+    /// <returns>A warning that names the shortcuts another app already uses, or an empty string.</returns>
+    public string ApplyHotkeys(Hotkey lookup, Hotkey translate, Hotkey screenshot)
+    {
+        NativeMethods.UnregisterHotKey(hwnd, LookupHotkeyId);
+        NativeMethods.UnregisterHotKey(hwnd, TranslateHotkeyId);
+        NativeMethods.UnregisterHotKey(hwnd, ScreenshotHotkeyId);
+
+        var failed = new List<string>();
+
+        foreach (var (id, hotkey) in new[] { (LookupHotkeyId, lookup), (TranslateHotkeyId, translate), (ScreenshotHotkeyId, screenshot) })
         {
-            ShowBalloon("Dictionary", "Ctrl+Alt+D or Ctrl+Alt+T is already used by another app.");
+            if (!NativeMethods.RegisterHotKey(hwnd, id, hotkey.Modifiers | NativeMethods.MOD_NOREPEAT, hotkey.Key))
+            {
+                failed.Add(hotkey.ToString());
+            }
         }
+
+        Logger.Write($"Hotkeys registered. Failed: {string.Join(", ", failed)}");
+
+        if (failed.Count == 0)
+        {
+            return "";
+        }
+
+        var message = $"{string.Join(", ", failed)} is already used by another app or is not allowed. " +
+            "Choose another shortcut in Settings.";
+        ShowBalloon("Dictionary", message);
+
+        return message;
     }
 
     /// <summary>
@@ -91,6 +121,11 @@ public sealed partial class TrayService : IDisposable
     /// Occurs when the user asks to translate the current selection.
     /// </summary>
     public event Action? TranslateRequested;
+
+    /// <summary>
+    /// Occurs when the user asks to look up text from a screen region.
+    /// </summary>
+    public event Action? ScreenshotRequested;
 
     /// <summary>
     /// Occurs when the user clicks the tray icon with the left button.
@@ -130,6 +165,7 @@ public sealed partial class TrayService : IDisposable
         NativeMethods.Shell_NotifyIcon(NativeMethods.NIM_DELETE, ref data);
         NativeMethods.UnregisterHotKey(hwnd, LookupHotkeyId);
         NativeMethods.UnregisterHotKey(hwnd, TranslateHotkeyId);
+        NativeMethods.UnregisterHotKey(hwnd, ScreenshotHotkeyId);
         NativeMethods.DestroyWindow(hwnd);
 
         if (icon != 0)
@@ -208,6 +244,16 @@ public sealed partial class TrayService : IDisposable
         }
     }
 
+    /// <summary>
+    /// Shows a short message from the tray icon.
+    /// </summary>
+    /// <param name="title">The message title.</param>
+    /// <param name="text">The message text.</param>
+    public void Notify(string title, string text)
+    {
+        ShowBalloon(title, text);
+    }
+
     private void ShowBalloon(string title, string text)
     {
         var data = CreateIconData(NativeMethods.NIF_INFO);
@@ -226,6 +272,10 @@ public sealed partial class TrayService : IDisposable
             if ((int)wParam == LookupHotkeyId)
             {
                 LookupRequested?.Invoke();
+            }
+            else if ((int)wParam == ScreenshotHotkeyId)
+            {
+                ScreenshotRequested?.Invoke();
             }
             else
             {

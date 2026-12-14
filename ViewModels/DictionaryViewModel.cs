@@ -1,5 +1,9 @@
+using System.Collections.ObjectModel;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+
+using Widi.Services;
 
 namespace Widi.ViewModels;
 
@@ -10,12 +14,14 @@ namespace Widi.ViewModels;
 public partial class DictionaryViewModel : ObservableObject
 {
     private const int DebounceMilliseconds = 350;
+    private const int SuggestDelayMilliseconds = 200;
     private const int HistoryIdleMilliseconds = 1500;
 
     private readonly List<(string Text, bool Full)> history = [];
 
     private int index = -1;
     private CancellationTokenSource? requestSource;
+    private CancellationTokenSource? suggestSource;
     private CancellationTokenSource? historySource;
     private (string Text, bool Full)? pendingHistory;
     private string lastSearched = "";
@@ -25,6 +31,11 @@ public partial class DictionaryViewModel : ObservableObject
     /// Gets the result of the current lookup.
     /// </summary>
     public ResultViewModel Result { get; } = new();
+
+    /// <summary>
+    /// Gets the words that look like the typed text, shown as a list beside the result.
+    /// </summary>
+    public ObservableCollection<string> Suggestions { get; } = [];
 
     /// <summary>
     /// Gets or sets the text in the search box.
@@ -73,6 +84,17 @@ public partial class DictionaryViewModel : ObservableObject
     {
         IsComposing = false;
         _ = Search(Query, IsFullEntry, DebounceMilliseconds);
+        _ = Suggest(Query);
+    }
+
+    /// <summary>
+    /// Looks up a word the user picked from the list of similar words.
+    /// </summary>
+    /// <param name="word">The picked word.</param>
+    /// <returns>A task that completes when the lookup has finished.</returns>
+    public Task Pick(string word)
+    {
+        return Run(word, IsFullEntry);
     }
 
     /// <summary>
@@ -100,6 +122,49 @@ public partial class DictionaryViewModel : ObservableObject
         pendingHistory = null;
 
         _ = Search(value, IsFullEntry, DebounceMilliseconds);
+        _ = Suggest(value);
+    }
+
+    private async Task Suggest(string text)
+    {
+        var previous = suggestSource;
+        var source = new CancellationTokenSource();
+
+        suggestSource = source;
+        previous?.Cancel();
+        previous?.Dispose();
+
+        text = text.Trim();
+
+        if (text.Length == 0)
+        {
+            Suggestions.Clear();
+
+            return;
+        }
+
+        try
+        {
+            await Task.Delay(SuggestDelayMilliseconds, source.Token);
+
+            var words = await Thesaurus.Suggest(text, source.Token);
+
+            if (source.IsCancellationRequested)
+            {
+                return;
+            }
+
+            Suggestions.Clear();
+
+            foreach (var word in words)
+            {
+                Suggestions.Add(word);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Newer typing replaced this request.
+        }
     }
 
     partial void OnIsFullEntryChanged(bool value)

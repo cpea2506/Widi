@@ -107,7 +107,9 @@ public sealed partial class MainWindow : Window
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        var target = args.IsSettingsSelected ? typeof(SettingsPage) : typeof(DictionaryPage);
+        var target = args.IsSettingsSelected ? typeof(SettingsPage)
+            : ReferenceEquals(args.SelectedItem, TranslateItem) ?typeof(TranslatePage)
+            : typeof(DictionaryPage);
 
         if (ContentFrame.CurrentSourcePageType != target)
         {
@@ -220,6 +222,11 @@ public sealed partial class MainWindow : Window
     private void GoDictionary_Click(object sender, RoutedEventArgs e)
     {
         Nav.SelectedItem = DictionaryItem;
+    }
+
+    private void GoTranslate_Click(object sender, RoutedEventArgs e)
+    {
+        Nav.SelectedItem = TranslateItem;
     }
 
     private void GoSettings_Click(object sender, RoutedEventArgs e)

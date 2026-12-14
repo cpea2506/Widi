@@ -63,6 +63,14 @@ public sealed partial class DictionaryPage : Page
         ViewModel.EndComposition();
     }
 
+    private void Suggestion_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is string word)
+        {
+            _ = ViewModel.Pick(word);
+        }
+    }
+
     private void QueryBox_LostFocus(object sender, RoutedEventArgs e)
     {
         ViewModel.CommitHistory();

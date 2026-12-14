@@ -4,6 +4,7 @@
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ctk="using:CommunityToolkit.WinUI.Controls"
+  xmlns:local="using:Widi.ViewModels"
   xmlns:models="using:Widi.Models">
 
   <ScrollViewer>
@@ -91,6 +92,40 @@
         Message="{x:Bind ViewModel.StartupMessage, Mode=OneWay}"
         Severity="Informational" />
 
+      <ctk:SettingsCard
+        Description="Look for a new release on GitHub about once a day."
+        Header="Update automatically">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE895;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <ToggleSwitch
+          AutomationProperties.AutomationId="AutoUpdateToggle"
+          AutomationProperties.Name="Update automatically"
+          IsOn="{x:Bind ViewModel.AutoUpdate, Mode=TwoWay}" />
+      </ctk:SettingsCard>
+
+      <ctk:SettingsCard
+        Description="{x:Bind ViewModel.UpdateMessage, Mode=OneWay}"
+        Header="{x:Bind local:SettingsViewModel.VersionText, Mode=OneTime}">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE777;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button
+            AutomationProperties.AutomationId="CheckForUpdates"
+            Command="{x:Bind ViewModel.CheckForUpdatesCommand}"
+            Content="Check for updates" />
+          <Button
+            AutomationProperties.AutomationId="InstallUpdate"
+            Command="{x:Bind ViewModel.InstallUpdateCommand}"
+            Content="Install"
+            Style="{StaticResource AccentButtonStyle}"
+            Visibility="{x:Bind ViewModel.IsUpdateAvailable, Mode=OneWay}" />
+        </StackPanel>
+      </ctk:SettingsCard>
+
       <TextBlock
         Margin="1,16,0,4"
         AutomationProperties.HeadingLevel="Level2"
@@ -111,12 +146,19 @@
       </ctk:SettingsCard>
 
 
-      <ctk:SettingsCard Description="Select text in any app, then press the shortcut." Header="Look up selection">
+      <ctk:SettingsCard Description="Select text in any app, then press the shortcut. Click the box and press a new combination to change it." Header="Look up selection">
         <ctk:SettingsCard.HeaderIcon>
           <FontIcon Glyph="&#xE82D;" />
         </ctk:SettingsCard.HeaderIcon>
 
-        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Ctrl + Alt + D" />
+        <TextBox
+          Width="180"
+          AutomationProperties.AutomationId="LookupHotkeyBox"
+          AutomationProperties.Name="Look up shortcut"
+          IsReadOnly="True"
+          KeyDown="Hotkey_KeyDown"
+          Tag="lookup"
+          Text="{x:Bind ViewModel.LookupHotkeyText, Mode=OneWay}" />
       </ctk:SettingsCard>
 
       <ctk:SettingsCard Description="Shows a compact translation card near the cursor." Header="Translate selection">
@@ -124,8 +166,48 @@
           <FontIcon Glyph="&#xE8C1;" />
         </ctk:SettingsCard.HeaderIcon>
 
-        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Ctrl + Alt + T" />
+        <TextBox
+          Width="180"
+          AutomationProperties.AutomationId="TranslateHotkeyBox"
+          AutomationProperties.Name="Translate shortcut"
+          IsReadOnly="True"
+          KeyDown="Hotkey_KeyDown"
+          Tag="translate"
+          Text="{x:Bind ViewModel.TranslateHotkeyText, Mode=OneWay}" />
       </ctk:SettingsCard>
+
+      <ctk:SettingsCard Description="Draw a rectangle on the screen. The text inside it is read and looked up." Header="Screenshot lookup">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE722;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <TextBox
+          Width="180"
+          AutomationProperties.AutomationId="ScreenshotHotkeyBox"
+          AutomationProperties.Name="Screenshot lookup shortcut"
+          IsReadOnly="True"
+          KeyDown="Hotkey_KeyDown"
+          Tag="screenshot"
+          Text="{x:Bind ViewModel.ScreenshotHotkeyText, Mode=OneWay}" />
+      </ctk:SettingsCard>
+
+      <ctk:SettingsCard Description="Go back to Ctrl + Alt + D, T and S." Header="Reset shortcuts">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE777;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <Button
+          AutomationProperties.AutomationId="ResetHotkeys"
+          Click="ResetHotkeys_Click"
+          Content="Reset" />
+      </ctk:SettingsCard>
+
+      <InfoBar
+        AutomationProperties.AutomationId="HotkeyInfoBar"
+        IsClosable="False"
+        IsOpen="{x:Bind ViewModel.HasHotkeyMessage, Mode=OneWay}"
+        Message="{x:Bind ViewModel.HotkeyMessage, Mode=OneWay}"
+        Severity="Warning" />
 
       <TextBlock
         Margin="1,16,0,4"

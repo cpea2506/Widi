@@ -69,6 +69,10 @@
           <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="Number1" Modifiers="Control" /></MenuFlyoutItem.KeyboardAccelerators>
         </MenuFlyoutItem>
 
+        <MenuFlyoutItem AutomationProperties.AutomationId="MenuTranslatePage" Click="GoTranslate_Click" Text="Translate">
+          <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="Number2" Modifiers="Control" /></MenuFlyoutItem.KeyboardAccelerators>
+        </MenuFlyoutItem>
+
         <MenuFlyoutItem AutomationProperties.AutomationId="MenuSettings" Click="GoSettings_Click" KeyboardAcceleratorTextOverride="Ctrl+," Text="Settings" />
       </MenuBarItem>
 
@@ -103,6 +107,16 @@
           Tag="dictionary">
           <NavigationViewItem.Icon>
             <FontIcon Glyph="&#xE82D;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+
+        <NavigationViewItem
+          x:Name="TranslateItem"
+          AutomationProperties.AutomationId="NavTranslate"
+          Content="Translate"
+          Tag="translate">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE8C1;" />
           </NavigationViewItem.Icon>
         </NavigationViewItem>
       </NavigationView.MenuItems>

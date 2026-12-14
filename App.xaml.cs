@@ -43,6 +43,11 @@ public partial class App : Application
     public static DictionaryViewModel Dictionary { get; } = new();
 
     /// <summary>
+    /// Gets the sentence translation state that the Translate page shows.
+    /// </summary>
+    public static TranslateViewModel Translate { get; } = new();
+
+    /// <summary>
     /// Gets a value indicating whether the app is exiting, so that closing the window must not hide it.
     /// </summary>
     public static bool IsQuitting { get; private set; }
@@ -78,13 +83,21 @@ public partial class App : Application
         tray.MenuRequested += (x, y) => (trayMenu ??= new TrayMenuWindow()).ShowAt(x, y);
         tray.MouseLookupRequested += () => Trigger(true, atCursor: true);
 
+        tray.ScreenshotRequested += TriggerScreenshot;
+
         var settings = SettingsViewModel.Instance;
         tray.MouseLookupEnabled = settings.MouseLookupEnabled;
+        ApplyHotkeys();
         settings.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SettingsViewModel.MouseLookupEnabled))
             {
                 tray.MouseLookupEnabled = settings.MouseLookupEnabled;
+            }
+            else if (e.PropertyName is nameof(SettingsViewModel.LookupHotkey)
+                or nameof(SettingsViewModel.TranslateHotkey) or nameof(SettingsViewModel.ScreenshotHotkey))
+            {
+                ApplyHotkeys();
             }
         };
 
@@ -107,6 +120,27 @@ public partial class App : Application
         if (!startHidden)
         {
             Main.Activate();
+        }
+
+        _ = CheckForUpdatesInBackground();
+    }
+
+    private async Task CheckForUpdatesInBackground()
+    {
+        try
+        {
+            var settings = SettingsViewModel.Instance;
+
+            await settings.CheckForUpdatesIfDue();
+
+            if (settings.IsUpdateAvailable)
+            {
+                tray?.Notify("Dictionary update", settings.UpdateMessage + " Open Settings to install it.");
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.Write($"Update check failed: {exception}");
         }
     }
 
@@ -146,6 +180,62 @@ public partial class App : Application
         catch (Exception exception)
         {
             Logger.Write($"Lookup trigger failed: {exception}");
+        }
+    }
+
+    private void ApplyHotkeys()
+    {
+        var settings = SettingsViewModel.Instance;
+
+        settings.HotkeyMessage = tray?.ApplyHotkeys(
+            settings.LookupHotkey, settings.TranslateHotkey, settings.ScreenshotHotkey) ?? "";
+    }
+
+    // Async void for the same reason as TriggerLookup: it starts from a global hotkey and must never crash the app.
+    private async void TriggerScreenshot()
+    {
+        try
+        {
+            if (popup?.IsShown == true)
+            {
+                popup.Dismiss();
+            }
+
+            var shot = ScreenCapture.Capture();
+
+            if (shot is null)
+            {
+                tray?.Notify("Dictionary", "The screen could not be captured.");
+                return;
+            }
+
+            var region = await new ScreenshotWindow(shot).Pick();
+
+            if (region is not { } picked)
+            {
+                return;
+            }
+
+            var settings = SettingsViewModel.Instance;
+            var text = await ScreenTextReader.Read(shot, picked, [settings.First.Code, settings.Second.Code]);
+
+            Logger.Write($"Screenshot OCR read {text.Length} chars");
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                tray?.Notify("Dictionary", "No text was found in the selected area.");
+                return;
+            }
+
+            popup ??= new PopupWindow();
+
+            var anchor = new RectInt32(shot.Bounds.X + picked.X, shot.Bounds.Y + picked.Y, picked.Width, picked.Height);
+
+            await popup.ShowFor(text, true, anchor);
+        }
+        catch (Exception exception)
+        {
+            Logger.Write($"Screenshot lookup failed: {exception}");
         }
     }
 

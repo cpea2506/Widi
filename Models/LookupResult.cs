@@ -21,12 +21,31 @@ public class PartOfSpeechEntry
 /// </summary>
 /// <param name="Gloss">The numbered definition text.</param>
 /// <param name="Example">The quoted example sentence, or an empty string.</param>
-public record DefinitionLine(string Gloss, string Example)
+/// <param name="Labels">Domain and register labels such as "Mathematics · informal", or an empty string.</param>
+public record DefinitionLine(string Gloss, string Example, string Labels = "")
 {
+    /// <summary>
+    /// Gets a value indicating whether labels exist.
+    /// </summary>
+    public bool HasLabels => Labels.Length > 0;
+
     /// <summary>
     /// Gets a value indicating whether an example sentence exists.
     /// </summary>
     public bool HasExample => Example.Length > 0;
+}
+
+/// <summary>
+/// An example sentence and its translation.
+/// </summary>
+/// <param name="Text">The example in the language of the looked-up word.</param>
+/// <param name="Translation">The translation into the other configured language, or an empty string.</param>
+public record ExampleLine(string Text, string Translation)
+{
+    /// <summary>
+    /// Gets a value indicating whether a translation exists.
+    /// </summary>
+    public bool HasTranslation => Translation.Length > 0;
 }
 
 /// <summary>
@@ -48,6 +67,40 @@ public class DefinitionEntry
     /// Gets the definition lines.
     /// </summary>
     public List<DefinitionLine> Items { get; } = [];
+}
+
+/// <summary>
+/// Synonyms and antonyms for one part of speech. The words are comma separated display text.
+/// </summary>
+/// <param name="PartOfSpeech">The part of speech, or an empty string when unknown.</param>
+/// <param name="Synonyms">The synonyms, or an empty string.</param>
+/// <param name="Antonyms">The antonyms, or an empty string.</param>
+public record ThesaurusGroup(string PartOfSpeech, string Synonyms, string Antonyms)
+{
+    /// <summary>
+    /// Gets the header line, for example "Synonyms · noun".
+    /// </summary>
+    public string Header => PartOfSpeech.Length > 0 ? "Thesaurus · " + PartOfSpeech : "Thesaurus";
+
+    /// <summary>
+    /// Gets a value indicating whether synonyms exist.
+    /// </summary>
+    public bool HasSynonyms => Synonyms.Length > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether antonyms exist.
+    /// </summary>
+    public bool HasAntonyms => Antonyms.Length > 0;
+
+    /// <summary>
+    /// Gets the synonym line.
+    /// </summary>
+    public string SynonymLine => "Synonyms: " + Synonyms;
+
+    /// <summary>
+    /// Gets the antonym line.
+    /// </summary>
+    public string AntonymLine => "Antonyms: " + Antonyms;
 }
 
 /// <summary>
@@ -98,7 +151,12 @@ public class LookupResult
     /// <summary>
     /// Gets the example sentences.
     /// </summary>
-    public List<string> Examples { get; } = [];
+    public List<ExampleLine> Examples { get; } = [];
+
+    /// <summary>
+    /// Gets the synonyms and antonyms.
+    /// </summary>
+    public List<ThesaurusGroup> Thesaurus { get; } = [];
 
     /// <summary>
     /// Gets the display text such as "English → Vietnamese".
@@ -129,4 +187,9 @@ public class LookupResult
     /// Gets a value indicating whether example sentences exist.
     /// </summary>
     public bool HasExamples => Examples.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether synonyms or antonyms exist.
+    /// </summary>
+    public bool HasThesaurus => Thesaurus.Count > 0;
 }

@@ -10,6 +10,7 @@
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant())</RuntimeIdentifier>
     <PublishProfile Condition="Exists('Properties\PublishProfiles\win-$(Platform).pubxml')">win-$(Platform).pubxml</PublishProfile>
     <UseWinUI>true</UseWinUI>
+    <SelfContained>true</SelfContained>
     <WinUISDKReferences>false</WinUISDKReferences>
     <EnableMsixTooling>true</EnableMsixTooling>
     <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
@@ -20,8 +21,8 @@
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- UI Automation is called through COM interfaces, which trimming would otherwise switch off. -->
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-    <!-- Trim warnings raised inside the Windows SDK projection assemblies; nothing in this project can fix them. -->
-    <NoWarn>$(NoWarn);IL2104</NoWarn>
+    <!-- IL2104: trim warnings raised inside the Windows SDK projection assemblies. IL2050/IL2026: built-in COM interop is enabled on purpose above and is not trim-safe by design. -->
+    <NoWarn>$(NoWarn);IL2104;IL2050;IL2026</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

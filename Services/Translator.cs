@@ -287,7 +287,7 @@ public static partial class Translator
     {
         for (var attempt = 1; ; attempt++)
         {
-            using var content = new FormUrlEncodedContent([new KeyValuePair<string, string>("q", text)]);
+            using var content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("q", text) });
             using var response = await Http.PostAsync(new Uri(url), content, cancellationToken).ConfigureAwait(false);
 
             if (response.StatusCode != (HttpStatusCode)429)

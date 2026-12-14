@@ -29,7 +29,7 @@ public partial class TranslateViewModel : ObservableObject
     /// </summary>
     public TranslateViewModel()
     {
-        SourceLanguages = [Detect, .. LanguageCatalog.All];
+        SourceLanguages = new[] { Detect }.Concat(LanguageCatalog.All).ToList();
         TargetLanguages = LanguageCatalog.All;
         Source = Detect;
         Target = SettingsViewModel.Instance.Second;

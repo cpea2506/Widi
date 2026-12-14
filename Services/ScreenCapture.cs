@@ -107,7 +107,7 @@ public static partial class ScreenCapture
             SelectObject(memory, previous);
             DeleteObject(bitmap);
             DeleteDC(memory);
-            ReleaseDC(0, screen);
+            _ = ReleaseDC(0, screen);
         }
     }
 

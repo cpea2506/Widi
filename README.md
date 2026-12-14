@@ -30,26 +30,29 @@ The screenshots show the dark theme. The app follows the Windows theme.
 
 ## Features
 
-- Menu bar with File, Edit, View, Go, Window and Help menus, like a macOS app.
-- Search as you type: the result follows the search box about 150 ms after you stop typing. Recent results are cached in memory, and a lookup that is still running is cancelled when the text changes.
-- The View menu chooses the full entry (translation, definitions, examples) or the translation only.
-- A list of similar words on the left follows what you type (Datamuse). Click a word to look it up.
-- Part-of-speech labels and definitions are shown in the language of the translation. Definitions come from the English Wiktionary (Google's definitions are the fallback) and are translated. Each example sentence is shown with its translation.
-- Definitions show subject and register labels (for example Mathematics or informal) when the source has them.
-- Synonyms and antonyms for English words, grouped by part of speech (Free Dictionary and Datamuse).
-- A Translate page, like Google Translate: pick the languages (or detect the source), swap them, and the translation follows what you type.
-- Screenshot lookup: press `Ctrl+Alt+S`, drag over text anywhere on the screen, and the text is read with Windows OCR and looked up.
-- All three global shortcuts can be changed in Settings.
-- Optional automatic update: the app checks GitHub releases about once a day and opens the new MSIX in App Installer.
-- Back and forward history. An entry is added when you press Enter, when the text stays unchanged for 1.5 seconds after a result, or when the search box loses focus.
-- Quick Look popup that opens at the bottom right of the selected text. It closes with Esc or a click outside.
-- Global hotkeys: `Ctrl+Alt+D` looks up the selection and `Ctrl+Alt+T` translates it.
-- `Ctrl+Alt+click` looks up the word under the pointer while you still hold the keys.
-- Tray icon with a menu: Look Up Selection, Translate Selection, Open Dictionary and Quit.
-- Optional start with Windows, using the MSIX startup task.
-- Two configurable languages. Text in the first language is translated into the second, and everything else into the first.
-- Settings from the older WPF version (`%APPDATA%\WinDictionary\settings.json`) are imported once.
+**Look up**
 
+- Search as you type: the result follows the search box shortly after you stop typing. Recent results are cached in memory, and a lookup that is still running is cancelled when the text changes.
+- Translation, definitions and examples. Part-of-speech labels, definitions and example translations are shown in the language of the translation. Definitions come from the English Wiktionary, with Google's definitions as the fallback, and show subject and register labels (for example Mathematics or informal) when the source has them.
+- Synonyms and antonyms for English words, grouped by part of speech (Free Dictionary and Datamuse).
+- A list of similar words on the left follows what you type (Datamuse). Click a word to look it up.
+- The View menu chooses the full entry or the translation only.
+- Back and forward history. An entry is added when you press Enter, when the text stays unchanged for 1.5 seconds after a result, or when the search box loses focus.
+- Two configurable languages. Text in the first language is translated into the second, and everything else into the first.
+
+**Look up from any app**
+
+- Quick Look popup that opens at the bottom right of the selected text. It closes with Esc or a click outside.
+- Global shortcuts: `Ctrl+Alt+D` looks up the selection, `Ctrl+Alt+T` translates it and `Ctrl+Alt+S` starts a screenshot lookup. All three can be changed in Settings.
+- `Ctrl+Alt+click` looks up the word under the pointer while you still hold the keys.
+- Screenshot lookup: drag over text anywhere on the screen, and the text is read with Windows OCR and looked up.
+- Tray icon with a menu: Look Up Selection, Translate Selection, Open Dictionary and Quit.
+
+**Also**
+
+- A Translate page, like Google Translate: pick the languages (or detect the source), swap them, and the translation follows what you type.
+- Optional start with Windows, using the MSIX startup task.
+- Optional automatic update: the app checks GitHub releases about once a day and opens the new MSIX in App Installer.
 Translations come from the public Google Translate web endpoint. No API key is used, so an internet connection is required.
 
 ## Requirements
@@ -96,6 +99,7 @@ Certificate files are ignored by git and must never be committed.
 | --- | --- |
 | `Ctrl+Alt+D` | Look up the selection in any app |
 | `Ctrl+Alt+T` | Translate the selection in any app |
+| `Ctrl+Alt+S` | Look up text from a screen region |
 | `Ctrl+Alt+click` | Look up the word under the pointer |
 | `Enter` | Look up the text in the search box at once |
 | `Ctrl+Enter` | Translate the text in the search box at once (translation only) |

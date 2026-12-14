@@ -23,7 +23,7 @@ public static partial class Translator
     /// otherwise it is translated to the first language.
     /// </summary>
     /// <param name="text">The text to look up.</param>
-    /// <param name="first">The code of the first (usually native) language.</param>
+    /// <param name="first">The code of the first language.</param>
     /// <param name="second">The code of the second language.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The parsed translation result.</returns>
@@ -37,11 +37,11 @@ public static partial class Translator
             return cached;
         }
 
-        var result = await Fetch(text, second, second, cancellationToken).ConfigureAwait(false);
+        var result = await Fetch(text, second, cancellationToken).ConfigureAwait(false);
 
         if (!LanguageCatalog.AreSame(result.SourceCode, first) && !LanguageCatalog.AreSame(result.TargetCode, first))
         {
-            result = await Fetch(text, first, second, cancellationToken).ConfigureAwait(false);
+            result = await Fetch(text, first, cancellationToken).ConfigureAwait(false);
         }
 
         Cache.Set(key, result);
@@ -55,12 +55,9 @@ public static partial class Translator
     /// is changed.
     /// </summary>
     /// <param name="result">The result from <see cref="Run"/>.</param>
-    /// <param name="first">The code of the first language.</param>
-    /// <param name="second">The code of the second language.</param>
     /// <param name="cancellationToken">Cancels the requests.</param>
     /// <returns>A task that completes when the extras were added.</returns>
-    public static async Task Enrich(
-        LookupResult result, string first, string second, CancellationToken cancellationToken = default)
+    public static async Task Enrich(LookupResult result, CancellationToken cancellationToken = default)
     {
         if (result.IsEnriched)
         {
@@ -74,8 +71,8 @@ public static partial class Translator
             var thesaurus = IsEnglishWord(result)
                 ? Thesaurus.Get(result.Text, cancellationToken)
                 : Task.FromResult<List<ThesaurusGroup>>([]);
-            var examples = TranslateExamples(result, first, second, cancellationToken);
-            var definitions = BuildDefinitions(result, second, cancellationToken);
+            var examples = TranslateExamples(result, cancellationToken);
+            var definitions = BuildDefinitions(result, cancellationToken);
 
             await Task.WhenAll(thesaurus, examples, definitions);
 
@@ -131,10 +128,10 @@ public static partial class Translator
 
     /// <summary>
     /// Takes the definitions from Wiktionary (or from Google when Wiktionary has none) and translates them and their
-    /// part-of-speech names into the second language, with one request for all lines.
+    /// part-of-speech names into the language of the translation, with one request for all lines.
     /// </summary>
     private static async Task<List<DefinitionEntry>> BuildDefinitions(
-        LookupResult result, string second, CancellationToken cancellationToken)
+        LookupResult result, CancellationToken cancellationToken)
     {
         var groups = new List<(string Pos, List<string> Glosses)>();
 
@@ -156,7 +153,8 @@ public static partial class Translator
             return [];
         }
 
-        // Words in the second language need no translation.
+        // Definitions follow the language of the translation. Wiktionary writes them in English.
+        var target = result.TargetCode;
         var lines = new List<string> { "Definitions" };
 
         foreach (var (pos, glosses) in groups)
@@ -165,9 +163,9 @@ public static partial class Translator
             lines.AddRange(glosses);
         }
 
-        var translated = LanguageCatalog.AreSame(result.SourceCode, second)
+        var translated = LanguageCatalog.AreSame(target, "en")
             ? lines
-            : await TranslateLines(lines, second, cancellationToken).ConfigureAwait(false) ?? lines;
+            : await TranslateLines(lines, target, cancellationToken).ConfigureAwait(false) ?? lines;
         var next = 1;
         var entries = new List<DefinitionEntry>();
 
@@ -236,11 +234,10 @@ public static partial class Translator
     [GeneratedRegex(@"^\d+\.\s+")]
     private static partial Regex NumberPattern();
 
-    private static Task<string[]> TranslateExamples(
-        LookupResult result, string first, string second, CancellationToken cancellationToken)
+    private static Task<string[]> TranslateExamples(LookupResult result, CancellationToken cancellationToken)
     {
-        // Examples are written in the language of the word. Translate them to the other configured language.
-        var target = LanguageCatalog.AreSame(result.SourceCode, first) ? second : first;
+        // Examples are written in the language of the word. Translate them to the language of the translation.
+        var target = result.TargetCode;
 
         return Task.WhenAll(result.Examples.Select(example => TranslateLine(example.Text, target, cancellationToken)));
     }
@@ -274,9 +271,10 @@ public static partial class Translator
     }
 
     private static async Task<LookupResult> Fetch(
-        string text, string targetCode, string labelCode, CancellationToken cancellationToken)
+        string text, string targetCode, CancellationToken cancellationToken)
     {
-        // hl sets the language of labels such as "noun", which always follow the second language.
+        // hl sets the language of labels such as "noun", which follow the language of the translation.
+        var labelCode = targetCode;
         var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
             Uri.EscapeDataString(targetCode) + "&hl=" + Uri.EscapeDataString(labelCode) +
             "&dt=t&dt=bd&dt=md&dt=ex&dt=rm&dj=1";

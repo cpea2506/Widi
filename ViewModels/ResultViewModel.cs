@@ -184,7 +184,7 @@ public partial class ResultViewModel : ObservableObject
             Result = result;
 
             // The extras arrive later, so the answer itself is shown as early as possible.
-            _ = Enrich(result, current, first, second, cancellationToken);
+            _ = Enrich(result, current, cancellationToken);
 
             return true;
         }
@@ -230,12 +230,11 @@ public partial class ResultViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
     }
 
-    private async Task Enrich(
-        LookupResult result, int request, string first, string second, CancellationToken cancellationToken)
+    private async Task Enrich(LookupResult result, int request, CancellationToken cancellationToken)
     {
         try
         {
-            await Translator.Enrich(result, first, second, cancellationToken);
+            await Translator.Enrich(result, cancellationToken);
 
             if (request == version && ReferenceEquals(Result, result))
             {

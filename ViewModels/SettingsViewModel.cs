@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -26,7 +25,6 @@ public partial class SettingsViewModel : ObservableObject
 
     private SettingsViewModel()
     {
-        var migratedStartup = MigrateLegacySettings();
         First = LanguageCatalog.Get(Read("First", "en"));
         Second = LanguageCatalog.Get(Read("Second", "vi"));
         MouseLookupEnabled = Read("MouseLookup", "1") == "1";
@@ -35,7 +33,7 @@ public partial class SettingsViewModel : ObservableObject
         TranslateHotkey = Hotkey.Parse(Read(nameof(TranslateHotkey), ""), DefaultTranslate);
         ScreenshotHotkey = Hotkey.Parse(Read(nameof(ScreenshotHotkey), ""), DefaultScreenshot);
         isLoading = false;
-        _ = migratedStartup ? ApplyStartup(true) : RefreshStartup();
+        _ = RefreshStartup();
     }
 
     /// <summary>
@@ -256,54 +254,6 @@ public partial class SettingsViewModel : ObservableObject
         if (!isLoading && !isApplyingStartup)
         {
             _ = ApplyStartup(value);
-        }
-    }
-
-    /// <summary>
-    /// Imports the settings file of the older version once (%APPDATA%\WinDictionary\settings.json).
-    /// Returns true when the old file asked to start with Windows.
-    /// </summary>
-    private static bool MigrateLegacySettings()
-    {
-        try
-        {
-            var values = ApplicationData.Current.LocalSettings.Values;
-
-            if (values.ContainsKey("LegacyMigrated"))
-            {
-                return false;
-            }
-
-            values["LegacyMigrated"] = "1";
-            var path = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinDictionary", "settings.json");
-
-            if (!File.Exists(path))
-            {
-                return false;
-            }
-
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
-            var root = document.RootElement;
-
-            if (root.TryGetProperty(nameof(First), out var first) && first.GetString() is { } firstCode)
-            {
-                values["First"] = firstCode;
-            }
-
-            if (root.TryGetProperty(nameof(Second), out var second) && second.GetString() is { } secondCode)
-            {
-                values["Second"] = secondCode;
-            }
-
-            var hasStart = root.TryGetProperty(nameof(StartWithWindows), out var start);
-
-            return hasStart && start.ValueKind == JsonValueKind.True;
-        }
-        catch
-        {
-            // Settings must never stop the app from starting, so a broken old file is ignored.
-            return false;
         }
     }
 

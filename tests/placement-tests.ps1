@@ -32,7 +32,7 @@ public static class Pt {
 '@
 [Pt]::SetProcessDPIAware() | Out-Null
 
-$package = Get-AppxPackage | Where-Object { $_.Name -match 'B733329E' } | Select-Object -First 1
+$package = Get-AppxPackage | Where-Object { $_.Name -match 'CPea2506\.Widi' } | Select-Object -First 1
 if (-not $package -or -not (Get-Process Widi -ErrorAction SilentlyContinue)) { throw 'The installed app is not running.' }
 $logPath = Join-Path $env:LOCALAPPDATA "Packages\$($package.PackageFamilyName)\LocalState\app.log"
 $work = Join-Path $env:TEMP ('widi-placement-' + [guid]::NewGuid().ToString('N').Substring(0, 8))

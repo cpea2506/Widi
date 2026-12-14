@@ -10,15 +10,15 @@
   IgnorableNamespaces="uap uap10 desktop rescap">
 
   <Identity
-    Name="B733329E-9B6F-40B2-BECF-85794CCE9807"
-    Publisher="CN=AppPublisher"
+    Name="CPea2506.Widi"
+    Publisher="CN=3FFDC837-CCDF-4C23-8EA4-FB03D19D50F2"
     Version="1.0.0.0" />
 
   <mp:PhoneIdentity PhoneProductId="B733329E-9B6F-40B2-BECF-85794CCE9807" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>Dictionary</DisplayName>
-    <PublisherDisplayName>AppPublisher</PublisherDisplayName>
+    <DisplayName>Widi</DisplayName>
+    <PublisherDisplayName>CPea2506</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:PackageIntegrity>
       <uap10:Content Enforcement="on"/>
@@ -39,7 +39,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Dictionary"
+        DisplayName="Widi"
         Description="Look up and translate selected text anywhere"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -52,7 +52,7 @@
       </uap:VisualElements>
       <Extensions>
         <desktop:Extension Category="windows.startupTask" Executable="Widi.exe" EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="WidiStartup" Enabled="false" DisplayName="Dictionary" />
+          <desktop:StartupTask TaskId="WidiStartup" Enabled="false" DisplayName="Widi" />
         </desktop:Extension>
       </Extensions>
     </Application>

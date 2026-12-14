@@ -7,7 +7,6 @@ using Widi.Models;
 using Widi.Services;
 
 using Windows.ApplicationModel;
-using Windows.Storage;
 
 namespace Widi.ViewModels;
 
@@ -111,6 +110,16 @@ public partial class SettingsViewModel : ObservableObject
     public partial bool IsUpdateBusy { get; set; }
 
     /// <summary>
+    /// Gets a value indicating whether the app checks GitHub for updates. A packaged build is updated by its store.
+    /// </summary>
+    public static bool IsUpdateSupported => !SettingsStore.IsPackaged;
+
+    /// <summary>
+    /// Gets a value indicating whether the Start with Windows option works. It needs the startup task of the package.
+    /// </summary>
+    public static bool IsStartupSupported => SettingsStore.IsPackaged;
+
+    /// <summary>
     /// Gets the version of the running app, for example "Version 1.2.0".
     /// </summary>
     public static string VersionText => "Version " + Updater.CurrentVersion();
@@ -121,7 +130,7 @@ public partial class SettingsViewModel : ObservableObject
     /// <returns>A task that completes when the check has finished.</returns>
     public async Task CheckForUpdatesIfDue()
     {
-        if (!AutoUpdate)
+        if (!AutoUpdate || !IsUpdateSupported)
         {
             return;
         }
@@ -259,31 +268,14 @@ public partial class SettingsViewModel : ObservableObject
 
     private static string Read(string key, string fallback)
     {
-        try
-        {
-            return ApplicationData.Current.LocalSettings.Values[key] as string ?? fallback;
-        }
-        catch
-        {
-            // The app can run without package identity, where local settings do not exist.
-            return fallback;
-        }
+        return SettingsStore.Read(key, fallback);
     }
 
     private void Write(string key, string value)
     {
-        if (isLoading)
+        if (!isLoading)
         {
-            return;
-        }
-
-        try
-        {
-            ApplicationData.Current.LocalSettings.Values[key] = value;
-        }
-        catch
-        {
-            // Not being able to save a setting must not break the UI.
+            SettingsStore.Write(key, value);
         }
     }
 
@@ -315,28 +307,21 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanInstall))]
-    private async Task InstallUpdate()
+    private void InstallUpdate()
     {
         if (pendingUpdate is null)
         {
             return;
         }
 
-        IsUpdateBusy = true;
-        UpdateMessage = "Downloading…";
-
         try
         {
-            await Updater.Install(pendingUpdate);
-            UpdateMessage = "The installer is open. Finish it to update Dictionary.";
+            Updater.OpenReleasePage(pendingUpdate);
+            UpdateMessage = "The release page is open. Download the zip and replace this folder to update Dictionary.";
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            UpdateMessage = "Could not install the update: " + exception.Message;
-        }
-        finally
-        {
-            IsUpdateBusy = false;
+            UpdateMessage = "Could not open the release page: " + exception.Message;
         }
     }
 

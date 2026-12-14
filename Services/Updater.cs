@@ -9,12 +9,10 @@ namespace Widi.Services;
 /// </summary>
 /// <param name="Version">The version of the release.</param>
 /// <param name="PageUrl">The web page of the release.</param>
-/// <param name="PackageUrl">The download URL of the MSIX file, or an empty string when the release has none.</param>
-public sealed record UpdateInfo(Version Version, string PageUrl, string PackageUrl);
+public sealed record UpdateInfo(Version Version, string PageUrl);
 
 /// <summary>
-/// Looks for a newer release on GitHub and installs it. Windows App Installer replaces the installed package and
-/// keeps the settings, so there is no update code in the app itself.
+/// Looks for a newer release on GitHub. The zip build is updated by downloading the new zip from the release page.
 /// </summary>
 public static partial class Updater
 {
@@ -69,25 +67,9 @@ public static partial class Updater
                 continue;
             }
 
-            var package = "";
-
-            if (release.TryGetProperty("assets", out var assets))
-            {
-                foreach (var asset in assets.EnumerateArray())
-                {
-                    var name = asset.GetProperty("name").GetString() ?? "";
-
-                    if (name.EndsWith(".msix", StringComparison.OrdinalIgnoreCase)
-                        && name.Contains("x64", StringComparison.OrdinalIgnoreCase))
-                    {
-                        package = asset.GetProperty("browser_download_url").GetString() ?? "";
-                    }
-                }
-            }
-
             if (best is null || version > best.Version)
             {
-                best = new UpdateInfo(version, release.GetProperty("html_url").GetString() ?? "", package);
+                best = new UpdateInfo(version, release.GetProperty("html_url").GetString() ?? "");
             }
         }
 
@@ -95,29 +77,12 @@ public static partial class Updater
     }
 
     /// <summary>
-    /// Downloads the MSIX of a release and opens it in App Installer, which offers to update the app.
-    /// Releases without an MSIX open their web page instead.
+    /// Opens the web page of a release, where the zip can be downloaded.
     /// </summary>
-    /// <param name="update">The release to install.</param>
-    /// <param name="cancellationToken">Cancels the download.</param>
-    /// <returns>A task that completes when App Installer has been started.</returns>
-    public static async Task Install(UpdateInfo update, CancellationToken cancellationToken = default)
+    /// <param name="update">The release to open.</param>
+    public static void OpenReleasePage(UpdateInfo update)
     {
-        var target = update.PackageUrl.Length > 0 ? update.PackageUrl : update.PageUrl;
-
-        if (update.PackageUrl.Length > 0)
-        {
-            var folder = Path.Combine(Path.GetTempPath(), "Widi-update");
-            Directory.CreateDirectory(folder);
-            target = Path.Combine(folder, $"Widi-{update.Version}-x64.msix");
-
-            await using var source = await Http.GetStreamAsync(new Uri(update.PackageUrl), cancellationToken)
-                .ConfigureAwait(false);
-            await using var file = File.Create(target);
-            await source.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
-        }
-
-        Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+        Process.Start(new ProcessStartInfo(update.PageUrl) { UseShellExecute = true });
     }
 
     [GeneratedRegex(@"\d+\.\d+\.\d+")]

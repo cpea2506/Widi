@@ -44,16 +44,53 @@ public static partial class Translator
             result = await Fetch(text, first, first, cancellationToken).ConfigureAwait(false);
         }
 
-        var thesaurus = IsEnglishWord(result)
-            ? Thesaurus.Get(text, cancellationToken)
-            : Task.FromResult<List<ThesaurusGroup>>([]);
-
-        await TranslateExamples(result, first, second, cancellationToken).ConfigureAwait(false);
-        result.Thesaurus.AddRange(await thesaurus.ConfigureAwait(false));
-
         Cache.Set(key, result);
 
         return result;
+    }
+
+    /// <summary>
+    /// Adds the slower extras (example translations, synonyms and antonyms) to a result that is already shown, so
+    /// the main answer does not wait for them. The caller continues on its own context, which is where the result
+    /// is changed.
+    /// </summary>
+    /// <param name="result">The result from <see cref="Run"/>.</param>
+    /// <param name="first">The code of the first language.</param>
+    /// <param name="second">The code of the second language.</param>
+    /// <param name="cancellationToken">Cancels the requests.</param>
+    /// <returns>A task that completes when the extras were added.</returns>
+    public static async Task Enrich(
+        LookupResult result, string first, string second, CancellationToken cancellationToken = default)
+    {
+        if (result.IsEnriched)
+        {
+            return;
+        }
+
+        result.IsEnriched = true;
+
+        try
+        {
+            var thesaurus = IsEnglishWord(result)
+                ? Thesaurus.Get(result.Text, cancellationToken)
+                : Task.FromResult<List<ThesaurusGroup>>([]);
+            var examples = TranslateExamples(result, first, second, cancellationToken);
+
+            await Task.WhenAll(thesaurus, examples);
+
+            result.Thesaurus.AddRange(thesaurus.Result);
+
+            for (var index = 0; index < examples.Result.Length; index++)
+            {
+                result.Examples[index] = result.Examples[index] with { Translation = examples.Result[index] };
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Let a later lookup of the same text try again.
+            result.IsEnriched = false;
+            throw;
+        }
     }
 
     /// <summary>
@@ -85,23 +122,13 @@ public static partial class Translator
         return LanguageCatalog.AreSame(result.SourceCode, "en") && !result.Text.Any(char.IsWhiteSpace);
     }
 
-    private static async Task TranslateExamples(
+    private static Task<string[]> TranslateExamples(
         LookupResult result, string first, string second, CancellationToken cancellationToken)
     {
-        if (result.Examples.Count == 0)
-        {
-            return;
-        }
-
         // Examples are written in the language of the word. Translate them to the other configured language.
         var target = LanguageCatalog.AreSame(result.SourceCode, first) ? second : first;
-        var translations = await Task.WhenAll(result.Examples.Select(example => TranslateLine(example.Text, target, cancellationToken)))
-            .ConfigureAwait(false);
 
-        for (var index = 0; index < translations.Length; index++)
-        {
-            result.Examples[index] = result.Examples[index] with { Translation = translations[index] };
-        }
+        return Task.WhenAll(result.Examples.Select(example => TranslateLine(example.Text, target, cancellationToken)));
     }
 
     private static async Task<string> TranslateLine(string text, string targetCode, CancellationToken cancellationToken)

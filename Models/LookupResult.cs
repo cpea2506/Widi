@@ -159,6 +159,11 @@ public class LookupResult
     public List<ThesaurusGroup> Thesaurus { get; } = [];
 
     /// <summary>
+    /// Gets or sets a value indicating whether the slower extras (example translations, thesaurus) were added.
+    /// </summary>
+    public bool IsEnriched { get; set; }
+
+    /// <summary>
     /// Gets the display text such as "English → Vietnamese".
     /// </summary>
     public string LanguagePair => $"{LanguageCatalog.Get(SourceCode).Name} → {LanguageCatalog.Get(TargetCode).Name}";

@@ -31,7 +31,7 @@ The screenshots show the dark theme. The app follows the Windows theme.
 ## Features
 
 - Menu bar with File, Edit, View, Go, Window and Help menus, like a macOS app.
-- Search as you type: the result follows the search box about 350 ms after you stop typing. Recent results are cached in memory, and a lookup that is still running is cancelled when the text changes.
+- Search as you type: the result follows the search box about 150 ms after you stop typing. Recent results are cached in memory, and a lookup that is still running is cancelled when the text changes.
 - The View menu chooses the full entry (translation, definitions, examples) or the translation only.
 - A list of similar words on the left follows what you type (Datamuse). Click a word to look it up.
 - Part-of-speech labels follow your first language. Each example sentence is shown with its translation.

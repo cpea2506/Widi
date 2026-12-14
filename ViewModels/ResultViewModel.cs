@@ -108,12 +108,12 @@ public partial class ResultViewModel : ObservableObject
     /// <summary>
     /// Gets the example sentences.
     /// </summary>
-    public List<ExampleLine> Examples => Result?.Examples ?? NoExamples;
+    public List<ExampleLine> Examples => Result is null ? NoExamples : [.. Result.Examples];
 
     /// <summary>
     /// Gets the synonyms and antonyms.
     /// </summary>
-    public List<ThesaurusGroup> Thesaurus => Result?.Thesaurus ?? NoThesaurus;
+    public List<ThesaurusGroup> Thesaurus => Result is null ? NoThesaurus : [.. Result.Thesaurus];
 
     /// <summary>
     /// Gets a value indicating whether synonyms or antonyms exist.
@@ -183,6 +183,9 @@ public partial class ResultViewModel : ObservableObject
             IsFull = full;
             Result = result;
 
+            // The extras arrive later, so the answer itself is shown as early as possible.
+            _ = Enrich(result, current, first, second, cancellationToken);
+
             return true;
         }
         catch (OperationCanceledException)
@@ -225,6 +228,24 @@ public partial class ResultViewModel : ObservableObject
     {
         // Every derived property depends on the result, so refresh all of them.
         OnPropertyChanged(string.Empty);
+    }
+
+    private async Task Enrich(
+        LookupResult result, int request, string first, string second, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Translator.Enrich(result, first, second, cancellationToken);
+
+            if (request == version && ReferenceEquals(Result, result))
+            {
+                OnPropertyChanged(string.Empty);
+            }
+        }
+        catch (Exception)
+        {
+            // The extras are optional. A cancelled or failed request leaves the main answer as it is.
+        }
     }
 
     private async Task ShowBusyAfterDelay(int request, CancellationToken cancellationToken)

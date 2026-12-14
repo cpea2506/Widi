@@ -13,8 +13,8 @@ namespace Widi.ViewModels;
 /// </summary>
 public partial class DictionaryViewModel : ObservableObject
 {
-    private const int DebounceMilliseconds = 350;
-    private const int SuggestDelayMilliseconds = 200;
+    private const int DebounceMilliseconds = 150;
+    private const int SuggestDelayMilliseconds = 80;
     private const int HistoryIdleMilliseconds = 1500;
 
     private readonly List<(string Text, bool Full)> history = [];

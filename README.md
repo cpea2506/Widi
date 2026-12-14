@@ -34,7 +34,7 @@ The screenshots show the dark theme. The app follows the Windows theme.
 - Search as you type: the result follows the search box about 150 ms after you stop typing. Recent results are cached in memory, and a lookup that is still running is cancelled when the text changes.
 - The View menu chooses the full entry (translation, definitions, examples) or the translation only.
 - A list of similar words on the left follows what you type (Datamuse). Click a word to look it up.
-- Part-of-speech labels follow your first language. Each example sentence is shown with its translation.
+- Part-of-speech labels and definitions are shown in your second language. Definitions come from the English Wiktionary (Google's definitions are the fallback) and are translated. Each example sentence is shown with its translation.
 - Definitions show subject and register labels (for example Mathematics or informal) when the source has them.
 - Synonyms and antonyms for English words, grouped by part of speech (Free Dictionary and Datamuse).
 - A Translate page, like Google Translate: pick the languages (or detect the source), swap them, and the translation follows what you type.

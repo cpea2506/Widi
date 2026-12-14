@@ -37,11 +37,11 @@ public static partial class Translator
             return cached;
         }
 
-        var result = await Fetch(text, second, first, cancellationToken).ConfigureAwait(false);
+        var result = await Fetch(text, second, second, cancellationToken).ConfigureAwait(false);
 
         if (!LanguageCatalog.AreSame(result.SourceCode, first) && !LanguageCatalog.AreSame(result.TargetCode, first))
         {
-            result = await Fetch(text, first, first, cancellationToken).ConfigureAwait(false);
+            result = await Fetch(text, first, second, cancellationToken).ConfigureAwait(false);
         }
 
         Cache.Set(key, result);
@@ -75,10 +75,17 @@ public static partial class Translator
                 ? Thesaurus.Get(result.Text, cancellationToken)
                 : Task.FromResult<List<ThesaurusGroup>>([]);
             var examples = TranslateExamples(result, first, second, cancellationToken);
+            var definitions = BuildDefinitions(result, second, cancellationToken);
 
-            await Task.WhenAll(thesaurus, examples);
+            await Task.WhenAll(thesaurus, examples, definitions);
 
             result.Thesaurus.AddRange(thesaurus.Result);
+
+            if (definitions.Result.Count > 0)
+            {
+                result.Definitions.Clear();
+                result.Definitions.AddRange(definitions.Result);
+            }
 
             for (var index = 0; index < examples.Result.Length; index++)
             {
@@ -122,6 +129,113 @@ public static partial class Translator
         return LanguageCatalog.AreSame(result.SourceCode, "en") && !result.Text.Any(char.IsWhiteSpace);
     }
 
+    /// <summary>
+    /// Takes the definitions from Wiktionary (or from Google when Wiktionary has none) and translates them and their
+    /// part-of-speech names into the second language, with one request for all lines.
+    /// </summary>
+    private static async Task<List<DefinitionEntry>> BuildDefinitions(
+        LookupResult result, string second, CancellationToken cancellationToken)
+    {
+        var groups = new List<(string Pos, List<string> Glosses)>();
+
+        if (!result.Text.Any(char.IsWhiteSpace))
+        {
+            groups.AddRange((await Wiktionary.Get(result.Text, result.SourceCode, cancellationToken).ConfigureAwait(false))
+                .Select(group => (group.PartOfSpeech, group.Glosses)));
+        }
+
+        if (groups.Count == 0)
+        {
+            groups.AddRange(result.Definitions.Select(definition => (
+                definition.PartOfSpeech,
+                definition.Items.Select(line => NumberPattern().Replace(line.Gloss, "")).ToList())));
+        }
+
+        if (groups.Count == 0)
+        {
+            return [];
+        }
+
+        // Words in the second language need no translation.
+        var lines = new List<string> { "Definitions" };
+
+        foreach (var (pos, glosses) in groups)
+        {
+            lines.Add(pos);
+            lines.AddRange(glosses);
+        }
+
+        var translated = LanguageCatalog.AreSame(result.SourceCode, second)
+            ? lines
+            : await TranslateLines(lines, second, cancellationToken).ConfigureAwait(false) ?? lines;
+        var next = 1;
+        var entries = new List<DefinitionEntry>();
+
+        foreach (var (_, glosses) in groups)
+        {
+            var entry = new DefinitionEntry { PartOfSpeech = translated[next++].ToLowerInvariant(), Title = translated[0] };
+
+            foreach (var _ in glosses)
+            {
+                entry.Items.Add(new DefinitionLine($"{entry.Items.Count + 1}.  {translated[next++]}", ""));
+            }
+
+            entries.Add(entry);
+        }
+
+        return entries;
+    }
+
+    /// <summary>
+    /// Translates several lines with one request and splits the answer at the line breaks.
+    /// </summary>
+    /// <returns>The translated lines, or null when the answer does not have as many lines as the question.</returns>
+    private static async Task<List<string>?> TranslateLines(
+        List<string> lines, string targetCode, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+                Uri.EscapeDataString(targetCode) + "&dt=t&dj=1";
+            var joined = string.Join("\n", lines.Select(line => line.Replace('\n', ' ')));
+            var json = await Post(url, joined, cancellationToken).ConfigureAwait(false);
+            var translation = Parse(json, joined, targetCode).Translation;
+            var parts = translation.Split('\n').Select(part => part.Trim()).ToList();
+
+            if (parts.Count == lines.Count)
+            {
+                return parts;
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Fall through to the line by line translation below.
+        }
+
+        // The batch answer did not split cleanly. Translate line by line, a few at a time.
+        using var limit = new SemaphoreSlim(4);
+        var singles = await Task.WhenAll(lines.Select(async line =>
+        {
+            await limit.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+            try
+            {
+                var single = await TranslateLine(line, targetCode, cancellationToken).ConfigureAwait(false);
+
+                return single.Length > 0 ? single : line;
+            }
+            finally
+            {
+                limit.Release();
+            }
+        })).ConfigureAwait(false);
+
+        return [.. singles];
+    }
+
+    [GeneratedRegex(@"^\d+\.\s+")]
+    private static partial Regex NumberPattern();
+
     private static Task<string[]> TranslateExamples(
         LookupResult result, string first, string second, CancellationToken cancellationToken)
     {
@@ -162,7 +276,7 @@ public static partial class Translator
     private static async Task<LookupResult> Fetch(
         string text, string targetCode, string labelCode, CancellationToken cancellationToken)
     {
-        // hl sets the language of labels such as "noun", which always follow the first language.
+        // hl sets the language of labels such as "noun", which always follow the second language.
         var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
             Uri.EscapeDataString(targetCode) + "&hl=" + Uri.EscapeDataString(labelCode) +
             "&dt=t&dt=bd&dt=md&dt=ex&dt=rm&dj=1";

@@ -103,7 +103,7 @@ public partial class ResultViewModel : ObservableObject
     /// <summary>
     /// Gets the definitions.
     /// </summary>
-    public List<DefinitionEntry> Definitions => Result?.Definitions ?? NoDefinitions;
+    public List<DefinitionEntry> Definitions => Result is null ? NoDefinitions : [.. Result.Definitions];
 
     /// <summary>
     /// Gets the example sentences.

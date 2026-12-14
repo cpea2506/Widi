@@ -156,7 +156,7 @@
           AutomationProperties.AutomationId="LookupHotkeyBox"
           AutomationProperties.Name="Look up shortcut"
           IsReadOnly="True"
-          KeyDown="Hotkey_KeyDown"
+          PreviewKeyDown="Hotkey_KeyDown"
           Tag="lookup"
           Text="{x:Bind ViewModel.LookupHotkeyText, Mode=OneWay}" />
       </ctk:SettingsCard>
@@ -171,7 +171,7 @@
           AutomationProperties.AutomationId="TranslateHotkeyBox"
           AutomationProperties.Name="Translate shortcut"
           IsReadOnly="True"
-          KeyDown="Hotkey_KeyDown"
+          PreviewKeyDown="Hotkey_KeyDown"
           Tag="translate"
           Text="{x:Bind ViewModel.TranslateHotkeyText, Mode=OneWay}" />
       </ctk:SettingsCard>
@@ -186,7 +186,7 @@
           AutomationProperties.AutomationId="ScreenshotHotkeyBox"
           AutomationProperties.Name="Screenshot lookup shortcut"
           IsReadOnly="True"
-          KeyDown="Hotkey_KeyDown"
+          PreviewKeyDown="Hotkey_KeyDown"
           Tag="screenshot"
           Text="{x:Bind ViewModel.ScreenshotHotkeyText, Mode=OneWay}" />
       </ctk:SettingsCard>

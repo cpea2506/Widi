@@ -89,6 +89,9 @@ public static partial class Wiktionary
         }
     }
 
+    [GeneratedRegex("<style[^>]*>.*?</style>", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
+    private static partial Regex StylePattern();
+
     [GeneratedRegex("<[^>]*>")]
     private static partial Regex TagPattern();
 
@@ -97,7 +100,8 @@ public static partial class Wiktionary
 
     private static string Clean(string html)
     {
-        var text = WebUtility.HtmlDecode(TagPattern().Replace(html, ""));
+        // The content of a style element is CSS, not text, so it goes before the tags do.
+        var text = WebUtility.HtmlDecode(TagPattern().Replace(StylePattern().Replace(html, ""), ""));
 
         return SpacePattern().Replace(text, " ").Trim();
     }

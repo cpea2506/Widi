@@ -94,7 +94,7 @@ public record ThesaurusGroup(
     /// <summary>
     /// Gets the header line, for example "Thesaurus · noun".
     /// </summary>
-    public string Header => PartOfSpeech.Length > 0 ? ThesaurusTitle + " · " + PartOfSpeech : ThesaurusTitle;
+    public string Header => PartOfSpeech.Length > 0 ? $"{ThesaurusTitle} · {PartOfSpeech}" : ThesaurusTitle;
 
     /// <summary>
     /// Gets a value indicating whether synonyms exist.
@@ -109,12 +109,12 @@ public record ThesaurusGroup(
     /// <summary>
     /// Gets the synonym line.
     /// </summary>
-    public string SynonymLine => SynonymsTitle + ": " + Synonyms;
+    public string SynonymLine => $"{SynonymsTitle}: {Synonyms}";
 
     /// <summary>
     /// Gets the antonym line.
     /// </summary>
-    public string AntonymLine => AntonymsTitle + ": " + Antonyms;
+    public string AntonymLine => $"{AntonymsTitle}: {Antonyms}";
 }
 
 /// <summary>

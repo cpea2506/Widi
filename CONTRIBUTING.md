@@ -19,6 +19,10 @@ winapp run . --detach
 
 The code style is described in [`.editorconfig`](.editorconfig) and checked in CI with `dotnet format`. In short: Allman braces on every block, 4 spaces in C# and 2 spaces in XAML, `var` for locals, camelCase private fields without an underscore, XML summaries on public members, comments that explain why, and lines of 120 characters or fewer. Prefer interpolated strings over concatenation when they read better.
 
+Declare new Win32 functions in `Services/NativeMethods.cs` with `[LibraryImport]` (a `partial` method) instead of `[DllImport]`. Name the wide entry point explicitly (for example `EntryPoint = "CreateWindowExW"`), mark `BOOL` results with `[return: MarshalAs(UnmanagedType.Bool)]`, and keep structures blittable. Only COM interfaces and functions that return COM objects stay on `[DllImport]`.
+
+Do not use collection expressions that target `IReadOnlyList<T>` or `IEnumerable<T>` on public types that XAML or WinRT can see (CsWinRT1032). Build a `List<T>` with the expression and assign that. Do not add new positional records or `init`-only properties to types that XAML templates bind to, because the XAML type-info generator fails on them.
+
 Run these before a pull request:
 
 ```powershell

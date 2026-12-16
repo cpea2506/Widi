@@ -13,7 +13,7 @@ namespace Widi.ViewModels;
 /// <summary>
 /// App settings: the two languages, mouse lookup and start with Windows. Saved in the local settings.
 /// </summary>
-public partial class SettingsViewModel : ObservableObject
+public sealed partial class SettingsViewModel : ObservableObject
 {
     private const string StartupTaskId = "WidiStartup";
     private const string LastUpdateCheckKey = "LastUpdateCheck";

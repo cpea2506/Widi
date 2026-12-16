@@ -8,7 +8,7 @@ namespace Widi.Models;
 /// </summary>
 /// <param name="Modifiers">The modifier flags in the format of RegisterHotKey.</param>
 /// <param name="Key">The virtual key code.</param>
-public record Hotkey(uint Modifiers, uint Key)
+public sealed record Hotkey(uint Modifiers, uint Key)
 {
     /// <summary>
     /// The Alt modifier flag.

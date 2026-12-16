@@ -3,7 +3,7 @@ namespace Widi.Models;
 /// <summary>
 /// Translations grouped by part of speech. The items are pre-numbered display lines.
 /// </summary>
-public class PartOfSpeechEntry
+public sealed class PartOfSpeechEntry
 {
     /// <summary>
     /// Gets or sets the part of speech, for example noun.
@@ -22,7 +22,7 @@ public class PartOfSpeechEntry
 /// <param name="Gloss">The numbered definition text.</param>
 /// <param name="Example">The quoted example sentence, or an empty string.</param>
 /// <param name="Labels">Domain and register labels such as "Mathematics · informal", or an empty string.</param>
-public record DefinitionLine(string Gloss, string Example, string Labels = "")
+public sealed record DefinitionLine(string Gloss, string Example, string Labels = "")
 {
     /// <summary>
     /// Gets a value indicating whether labels exist.
@@ -40,7 +40,7 @@ public record DefinitionLine(string Gloss, string Example, string Labels = "")
 /// </summary>
 /// <param name="Text">The example in the language of the looked-up word.</param>
 /// <param name="Translation">The translation into the other configured language, or an empty string.</param>
-public record ExampleLine(string Text, string Translation)
+public sealed record ExampleLine(string Text, string Translation)
 {
     /// <summary>
     /// Gets a value indicating whether a translation exists.
@@ -51,7 +51,7 @@ public record ExampleLine(string Text, string Translation)
 /// <summary>
 /// Definitions grouped by part of speech.
 /// </summary>
-public class DefinitionEntry
+public sealed class DefinitionEntry
 {
     /// <summary>
     /// Gets or sets the part of speech, for example noun.
@@ -83,7 +83,7 @@ public class DefinitionEntry
 /// <param name="ThesaurusTitle">The word for "Thesaurus" in the language of the translation.</param>
 /// <param name="SynonymsTitle">The word for "Synonyms" in the language of the translation.</param>
 /// <param name="AntonymsTitle">The word for "Antonyms" in the language of the translation.</param>
-public record ThesaurusGroup(
+public sealed record ThesaurusGroup(
     string PartOfSpeech,
     string Synonyms,
     string Antonyms,
@@ -120,7 +120,7 @@ public record ThesaurusGroup(
 /// <summary>
 /// The parsed answer of one translation request.
 /// </summary>
-public class LookupResult
+public sealed class LookupResult
 {
     /// <summary>
     /// Gets or sets the original text.

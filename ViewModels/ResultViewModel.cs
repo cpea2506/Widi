@@ -8,7 +8,7 @@ namespace Widi.ViewModels;
 /// <summary>
 /// State behind a result view: idle hint, busy, error, or a result in compact or full form.
 /// </summary>
-public partial class ResultViewModel : ObservableObject
+public sealed partial class ResultViewModel : ObservableObject
 {
     private const int BusyDelayMilliseconds = 150;
 

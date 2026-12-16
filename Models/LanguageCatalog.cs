@@ -5,7 +5,7 @@ namespace Widi.Models;
 /// </summary>
 /// <param name="Code">The language code used by the translation service.</param>
 /// <param name="Name">The English display name.</param>
-public record Language(string Code, string Name)
+public sealed record Language(string Code, string Name)
 {
     /// <summary>
     /// Returns the display name so the language reads well in lists.

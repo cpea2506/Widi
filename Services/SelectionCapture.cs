@@ -9,7 +9,7 @@ namespace Widi.Services;
 /// </summary>
 /// <param name="Text">The selected text, or null when nothing could be copied.</param>
 /// <param name="Bounds">The screen rectangle of the selection in physical pixels, or null when unknown.</param>
-public record CapturedSelection(string? Text, RectInt32? Bounds);
+public sealed record CapturedSelection(string? Text, RectInt32? Bounds);
 
 /// <summary>
 /// Reads the current selection of the foreground app by simulating Ctrl+C.

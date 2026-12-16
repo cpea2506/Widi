@@ -11,7 +11,7 @@ namespace Widi.ViewModels;
 /// State behind the dictionary page: the query, the result and the back and forward history.
 /// The result follows the query while the user types.
 /// </summary>
-public partial class DictionaryViewModel : ObservableObject
+public sealed partial class DictionaryViewModel : ObservableObject
 {
     private const int DebounceMilliseconds = 150;
     private const int SuggestDelayMilliseconds = 80;

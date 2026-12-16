@@ -10,7 +10,7 @@ namespace Widi.ViewModels;
 /// State behind the sentence translation page: two language pickers, the input text and the translation that
 /// follows it while the user types.
 /// </summary>
-public partial class TranslateViewModel : ObservableObject
+public sealed partial class TranslateViewModel : ObservableObject
 {
     /// <summary>
     /// The longest text that is sent to the translation service.

@@ -62,3 +62,6 @@ tests/artifacts-*/
 *.cer
 *.snk
 .env
+
+# Claude Code local settings
+.claude/settings.local.json

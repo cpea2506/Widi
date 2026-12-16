@@ -78,6 +78,12 @@
 
 Widi needs Windows 11. The project targets Windows 10 version 1809 and later, but it is only tested on Windows 11.
 
+### Microsoft Store
+
+Get Widi from the [Microsoft Store](https://apps.microsoft.com/detail/9ntvgtgsf2kc). The Store keeps it up to date.
+
+### Zip
+
 1. Download `Widi-<version>-x64.zip` from the [Releases](https://github.com/cpea2506/Widi/releases) page. Each release also has `SHA256SUMS.txt`.
 2. Extract the zip anywhere and run `Widi.exe`. There is nothing to install and no certificate to trust.
 

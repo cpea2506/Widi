@@ -41,7 +41,7 @@
   <a href="#install">Install</a> ·
   <a href="#usage">Usage</a> ·
   <a href="#known-limits">Known limits</a> ·
-  <a href="#development">Development</a>
+  <a href="#contributing">Contributing</a>
 </p>
 
 ## Features
@@ -74,12 +74,9 @@
 > [!NOTE]
 > Translations come from the public Google Translate web endpoint. No API key is used, so an internet connection is required.
 
-## Requirements
-
-- Windows 11. The project targets Windows 10 version 1809 and later, but it is only tested on Windows 11.
-- To run from source, see [Development](#development): the .NET 10 SDK, the [winapp CLI](https://github.com/microsoft/WinAppCli) and Developer Mode turned on in Windows Settings.
-
 ## Install
+
+Widi needs Windows 11. The project targets Windows 10 version 1809 and later, but it is only tested on Windows 11.
 
 1. Download `Widi-<version>-x64.zip` from the [Releases](https://github.com/cpea2506/Widi/releases) page. Each release also has `SHA256SUMS.txt`.
 2. Extract the zip anywhere and run `Widi.exe`. There is nothing to install and no certificate to trust.
@@ -115,56 +112,19 @@ The three global shortcuts in the first rows can be changed in Settings.
 - While an input method (such as Vietnamese Telex) is composing text, the search waits until the composition ends.
 - The text is read by sending `Ctrl+C` to the app, and the old clipboard text is restored afterwards.
 
-## Development
+## Contributing
 
-### Prerequisites
-
-- The .NET 10 SDK
-- The [winapp CLI](https://github.com/microsoft/WinAppCli)
-- Developer Mode turned on in Windows Settings
-
-### Build and run
+Contributions are welcome. To run from source you need the .NET 10 SDK, the [winapp CLI](https://github.com/microsoft/WinAppCli) and Developer Mode turned on in Windows Settings:
 
 ```powershell
 dotnet build
 winapp run . --detach
 ```
 
-### Build the release zip
-
-This is the same build the release workflow publishes. The result is a self-contained folder with `Widi.exe`.
-
-```powershell
-dotnet publish .\Widi.csproj -c Release -r win-x64 -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -o .\publish
-```
-
-### Contributing
-
-The code style is described in [`.editorconfig`](.editorconfig) and checked in CI with `dotnet format`. In short: Allman braces on every block, 4 spaces in C# and 2 spaces in XAML, `var` for locals, camelCase private fields without an underscore, XML summaries on public members, comments that explain why, and lines of 120 characters or fewer. Run these before a pull request:
-
-```powershell
-dotnet build -c Release -warnaserror
-dotnet format --verify-no-changes
-```
-
-<details>
-<summary>Project structure and tests</summary>
-
-```text
-Models/       Languages and the parsed translation result
-Services/     Translator, tray icon and hotkeys, selection capture and locator, Win32 interop, logging
-ViewModels/   Dictionary, result and settings state
-Views/        Main window, pages, result view, popup and tray menu window
-Assets/       App icons and tiles
-tests/        PowerShell UI tests (ui-tests, tray-hotkey-tests, placement-tests)
-.github/      Test and release workflows
-```
-
-The UI tests in `tests` drive a real desktop with injected mouse and keyboard input. They need an unlocked, idle desktop, so they are not run in CI.
-
-</details>
+The code style, the checks to run before a pull request, the release build and the project layout are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## More
 
 - [Changelog](CHANGELOG.md)
 - [Privacy policy](PRIVACY.md)
+- [Contributing](CONTRIBUTING.md)

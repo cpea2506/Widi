@@ -24,6 +24,7 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
 
       <Button
@@ -43,18 +44,35 @@
         <FontIcon FontSize="14" Glyph="&#xE72A;" />
       </Button>
 
-      <TextBox
+      <AutoSuggestBox
         x:Name="QueryBox"
         Grid.Column="2"
-        AutomationProperties.AutomationId="QueryTextBox"
-        AutomationProperties.Name="Word or phrase"
-        KeyDown="QueryBox_KeyDown"
-        LostFocus="QueryBox_LostFocus"
-        PlaceholderText="Word or phrase  (Ctrl+L to focus)"
-        TextCompositionEnded="QueryBox_TextCompositionEnded"
-        TextCompositionStarted="QueryBox_TextCompositionStarted"
-        Text="{x:Bind ViewModel.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-    </Grid>
+        AutomationProperties.AutomationId="QuerySearchBox"
+        AutomationProperties.Name="Search"
+        Loaded="QueryBox_Loaded"
+        PlaceholderText="Search a word or phrase"
+        QuerySubmitted="QueryBox_QuerySubmitted"
+        Text="{x:Bind ViewModel.Query, Mode=TwoWay}">
+        <AutoSuggestBox.QueryIcon>
+          <SymbolIcon Symbol="Find" />
+        </AutoSuggestBox.QueryIcon>
+      </AutoSuggestBox>
+
+      <SelectorBar
+        x:Name="ModeBar"
+        Grid.Column="3"
+        AutomationProperties.AutomationId="ViewModeSelector"
+        SelectionChanged="ModeBar_SelectionChanged">
+        <SelectorBarItem
+          x:Name="FullEntryItem"
+          AutomationProperties.AutomationId="ModeFullEntry"
+          IsSelected="True"
+          Text="Full entry" />
+        <SelectorBarItem
+          x:Name="TranslationOnlyItem"
+          AutomationProperties.AutomationId="ModeTranslationOnly"
+          Text="Translation only" />
+      </SelectorBar>    </Grid>
 
     <Grid Grid.Row="1" ColumnSpacing="12">
       <Grid.ColumnDefinitions>

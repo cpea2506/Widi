@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Input;
 
 using Widi.ViewModels;
@@ -25,8 +26,7 @@ public sealed partial class DictionaryPage : Page
     {
         InitializeComponent();
 
-        QueryBox.SelectionFlyout = LookUpMenu.Create(() => QueryBox.SelectedText);
-        QueryBox.ContextFlyout = LookUpMenu.Create(() => QueryBox.SelectedText);
+        ModeBar.SelectedItem = ViewModel.IsFullEntry ? FullEntryItem : TranslationOnlyItem;
     }
 
     /// <summary>
@@ -44,7 +44,7 @@ public sealed partial class DictionaryPage : Page
     public void FocusQuery()
     {
         QueryBox.Focus(FocusState.Programmatic);
-        QueryBox.SelectAll();
+        FindInnerBox()?.SelectAll();
     }
 
     private void FocusQuery_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
@@ -53,16 +53,51 @@ public sealed partial class DictionaryPage : Page
         args.Handled = true;
     }
 
-    private void QueryBox_TextCompositionStarted(TextBox sender, TextCompositionStartedEventArgs args)
+    private TextBox? FindInnerBox()
     {
-        ViewModel.IsComposing = true;
+        return Find(QueryBox);
     }
 
-    private void QueryBox_TextCompositionEnded(TextBox sender, TextCompositionEndedEventArgs args)
+    private static TextBox? Find(DependencyObject parent)
     {
-        ViewModel.EndComposition();
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+
+            if (child is TextBox box)
+            {
+                return box;
+            }
+
+            if (Find(child) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+    private void QueryBox_Loaded(object sender, RoutedEventArgs e)
+    {
+        // The inner text box carries the input method and clipboard hooks that the auto suggest box hides.
+        if (FindInnerBox() is not { } box)
+        {
+            return;
+        }
+
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(box, "QueryTextBox");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, "Word or phrase");
+        box.TextCompositionStarted += (_, _) => ViewModel.IsComposing = true;
+        box.TextCompositionEnded += (_, _) => ViewModel.EndComposition();
+        box.LostFocus += (_, _) => ViewModel.CommitHistory();
+        box.SelectionFlyout = LookUpMenu.Create(() => box.SelectedText);
+        box.ContextFlyout = LookUpMenu.Create(() => box.SelectedText);
     }
 
+    private void ModeBar_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    {
+        ViewModel.IsFullEntry = ReferenceEquals(sender.SelectedItem, FullEntryItem);
+    }
     private void Suggestion_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is string word)
@@ -71,18 +106,8 @@ public sealed partial class DictionaryPage : Page
         }
     }
 
-    private void QueryBox_LostFocus(object sender, RoutedEventArgs e)
+    private void QueryBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
-        ViewModel.CommitHistory();
-    }
-
-    private void QueryBox_KeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key != VirtualKey.Enter)
-        {
-            return;
-        }
-
         var isControlDown = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
             .HasFlag(CoreVirtualKeyStates.Down);
         ICommand command = isControlDown ? ViewModel.TranslateCommand : ViewModel.LookUpCommand;
@@ -91,7 +116,5 @@ public sealed partial class DictionaryPage : Page
         {
             command.Execute(null);
         }
-
-        e.Handled = true;
     }
 }

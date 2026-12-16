@@ -24,7 +24,7 @@ public partial class ResultViewModel : ObservableObject
     /// Gets the text shown while no lookup has run.
     /// </summary>
     public string Hint { get; init; } =
-        "Type a word and press Look up.\n" +
+        "Type a word and press Enter.\n" +
         "Or select text in any app and press Ctrl+Alt+D to look it up, or Ctrl+Alt+T to translate it.";
 
     /// <summary>

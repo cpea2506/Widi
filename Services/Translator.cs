@@ -14,6 +14,13 @@ public static partial class Translator
     private const int MaxAttempts = 3;
     private const int CachedResultCount = 50;
     private const int MaxExamples = 5;
+    private const string ThrottledMessage =
+        "Google is temporarily throttling requests from this network. Try again in a minute.";
+
+    private static readonly TimeSpan DefaultCooldown = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan MaxCooldown = TimeSpan.FromMinutes(5);
+
+    private static long cooldownUntilTicks;
 
     private static readonly HttpClient Http = CreateClient();
     private static readonly RecentCache<LookupResult> Cache = new(CachedResultCount);
@@ -265,7 +272,11 @@ public static partial class Translator
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Widi/1.0");
+        // Google throttles clients without a browser-like User-Agent more aggressively.
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36");
+        client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en-US,en;q=0.9");
 
         return client;
     }
@@ -285,6 +296,12 @@ public static partial class Translator
 
     private static async Task<string> Post(string url, string text, CancellationToken cancellationToken)
     {
+        // While cooling down after repeated 429s, fail fast instead of sending more requests that would be refused.
+        if (DateTime.UtcNow.Ticks < Interlocked.Read(ref cooldownUntilTicks))
+        {
+            throw new InvalidOperationException(ThrottledMessage);
+        }
+
         for (var attempt = 1; ; attempt++)
         {
             using var content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("q", text) });
@@ -298,12 +315,31 @@ public static partial class Translator
 
             if (attempt == MaxAttempts)
             {
-                throw new InvalidOperationException(
-                    "Google is temporarily throttling requests from this network. Try again in a minute.");
+                StartCooldown(response);
+                throw new InvalidOperationException(ThrottledMessage);
             }
 
             await Task.Delay(1500 * attempt, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    private static void StartCooldown(HttpResponseMessage response)
+    {
+        var wait = response.Headers.RetryAfter is { } retryAfter
+            ? retryAfter.Delta ?? (retryAfter.Date is { } date ? date - DateTimeOffset.UtcNow : TimeSpan.Zero)
+            : TimeSpan.Zero;
+
+        if (wait <= TimeSpan.Zero)
+        {
+            wait = DefaultCooldown;
+        }
+
+        if (wait > MaxCooldown)
+        {
+            wait = MaxCooldown;
+        }
+
+        Interlocked.Exchange(ref cooldownUntilTicks, (DateTime.UtcNow + wait).Ticks);
     }
 
     private static LookupResult Parse(string json, string text, string targetCode)

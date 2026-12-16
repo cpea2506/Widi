@@ -32,6 +32,7 @@
 <p align="center">
   <a href="https://github.com/cpea2506/Widi/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/cpea2506/Widi/actions/workflows/tests.yml/badge.svg" /></a>
   <a href="https://github.com/cpea2506/Widi/releases"><img alt="Release" src="https://img.shields.io/github/v/release/cpea2506/Widi?include_prereleases" /></a>
+  <a href="https://apps.microsoft.com/detail/9ntvgtgsf2kc"><img alt="Get it from the Microsoft Store" src="https://img.shields.io/badge/Microsoft%20Store-Get%20it-0078D4" /></a>
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4" />
   <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4" />
 </p>

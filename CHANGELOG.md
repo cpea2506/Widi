@@ -4,6 +4,10 @@ All notable changes to Widi are listed here. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+
+- Widi is available on the [Microsoft Store](https://apps.microsoft.com/detail/9ntvgtgsf2kc).
+
 ## [1.1.0] - 2026-12-16
 
 ### Changed

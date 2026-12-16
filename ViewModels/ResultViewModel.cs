@@ -111,6 +111,11 @@ public partial class ResultViewModel : ObservableObject
     public List<ExampleLine> Examples => Result is null ? NoExamples : [.. Result.Examples];
 
     /// <summary>
+    /// Gets the heading above the example sentences.
+    /// </summary>
+    public string ExamplesTitle => Result?.ExamplesTitle ?? "Examples";
+
+    /// <summary>
     /// Gets the synonyms and antonyms.
     /// </summary>
     public List<ThesaurusGroup> Thesaurus => Result is null ? NoThesaurus : [.. Result.Thesaurus];

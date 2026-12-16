@@ -81,9 +81,24 @@ public static partial class Translator
             var examples = TranslateExamples(result, cancellationToken);
             var definitions = BuildDefinitions(result, cancellationToken);
 
-            await Task.WhenAll(thesaurus, examples, definitions);
+            var labels = TranslateLabels(result, cancellationToken);
 
-            result.Thesaurus.AddRange(thesaurus.Result);
+            await Task.WhenAll(thesaurus, examples, definitions, labels);
+
+            if (labels.Result is { } titles)
+            {
+                result.ExamplesTitle = titles[0];
+                result.Thesaurus.AddRange(thesaurus.Result.Select(group => group with
+                {
+                    ThesaurusTitle = titles[1],
+                    SynonymsTitle = titles[2],
+                    AntonymsTitle = titles[3],
+                }));
+            }
+            else
+            {
+                result.Thesaurus.AddRange(thesaurus.Result);
+            }
 
             if (definitions.Result.Count > 0)
             {
@@ -240,6 +255,23 @@ public static partial class Translator
 
     [GeneratedRegex(@"^\d+\.\s+")]
     private static partial Regex NumberPattern();
+
+    /// <summary>
+    /// Translates the section labels (Examples, Thesaurus, Synonyms, Antonyms) into the language of the translation.
+    /// </summary>
+    /// <returns>The four labels in that order, or null when they stay English.</returns>
+    private static async Task<List<string>?> TranslateLabels(LookupResult result, CancellationToken cancellationToken)
+    {
+        if (LanguageCatalog.AreSame(result.TargetCode, "en"))
+        {
+            return null;
+        }
+
+        var labels = await TranslateLines(
+            ["Examples", "Thesaurus", "Synonyms", "Antonyms"], result.TargetCode, cancellationToken).ConfigureAwait(false);
+
+        return labels is { Count: 4 } ? labels : null;
+    }
 
     private static Task<string[]> TranslateExamples(LookupResult result, CancellationToken cancellationToken)
     {

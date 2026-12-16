@@ -80,12 +80,21 @@ public class DefinitionEntry
 /// <param name="PartOfSpeech">The part of speech, or an empty string when unknown.</param>
 /// <param name="Synonyms">The synonyms, or an empty string.</param>
 /// <param name="Antonyms">The antonyms, or an empty string.</param>
-public record ThesaurusGroup(string PartOfSpeech, string Synonyms, string Antonyms)
+/// <param name="ThesaurusTitle">The word for "Thesaurus" in the language of the translation.</param>
+/// <param name="SynonymsTitle">The word for "Synonyms" in the language of the translation.</param>
+/// <param name="AntonymsTitle">The word for "Antonyms" in the language of the translation.</param>
+public record ThesaurusGroup(
+    string PartOfSpeech,
+    string Synonyms,
+    string Antonyms,
+    string ThesaurusTitle = "Thesaurus",
+    string SynonymsTitle = "Synonyms",
+    string AntonymsTitle = "Antonyms")
 {
     /// <summary>
-    /// Gets the header line, for example "Synonyms · noun".
+    /// Gets the header line, for example "Thesaurus · noun".
     /// </summary>
-    public string Header => PartOfSpeech.Length > 0 ? "Thesaurus · " + PartOfSpeech : "Thesaurus";
+    public string Header => PartOfSpeech.Length > 0 ? ThesaurusTitle + " · " + PartOfSpeech : ThesaurusTitle;
 
     /// <summary>
     /// Gets a value indicating whether synonyms exist.
@@ -100,12 +109,12 @@ public record ThesaurusGroup(string PartOfSpeech, string Synonyms, string Antony
     /// <summary>
     /// Gets the synonym line.
     /// </summary>
-    public string SynonymLine => "Synonyms: " + Synonyms;
+    public string SynonymLine => SynonymsTitle + ": " + Synonyms;
 
     /// <summary>
     /// Gets the antonym line.
     /// </summary>
-    public string AntonymLine => "Antonyms: " + Antonyms;
+    public string AntonymLine => AntonymsTitle + ": " + Antonyms;
 }
 
 /// <summary>
@@ -162,6 +171,11 @@ public class LookupResult
     /// Gets the synonyms and antonyms.
     /// </summary>
     public List<ThesaurusGroup> Thesaurus { get; } = [];
+
+    /// <summary>
+    /// Gets or sets the word for "Examples" in the language of the translation.
+    /// </summary>
+    public string ExamplesTitle { get; set; } = "Examples";
 
     /// <summary>
     /// Gets or sets a value indicating whether the slower extras (example translations, thesaurus) were added.

@@ -223,7 +223,7 @@
               FontStyle="Italic"
               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
               Style="{StaticResource BodyStrongTextBlockStyle}"
-              Text="Examples" />
+              Text="{x:Bind ViewModel.ExamplesTitle, Mode=OneWay}" />
             <ItemsControl ItemTemplate="{StaticResource ExampleTemplate}" ItemsSource="{x:Bind ViewModel.Examples, Mode=OneWay}" />
           </StackPanel>
         </StackPanel>

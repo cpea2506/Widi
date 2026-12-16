@@ -19,7 +19,7 @@
         Text="Settings" />
 
       <TextBlock
-        Margin="1,16,0,4"
+        Margin="0,16,0,4"
         AutomationProperties.HeadingLevel="Level2"
         Style="{StaticResource BodyStrongTextBlockStyle}"
         Text="Languages" />
@@ -67,7 +67,7 @@
       </ctk:SettingsCard>
 
       <TextBlock
-        Margin="1,16,0,4"
+        Margin="0,16,0,4"
         AutomationProperties.HeadingLevel="Level2"
         Style="{StaticResource BodyStrongTextBlockStyle}"
         Text="General" />
@@ -137,7 +137,7 @@
       </ctk:SettingsCard>
 
       <TextBlock
-        Margin="1,16,0,4"
+        Margin="0,16,0,4"
         AutomationProperties.HeadingLevel="Level2"
         Style="{StaticResource BodyStrongTextBlockStyle}"
         Text="Shortcuts" />
@@ -201,7 +201,7 @@
           Text="{x:Bind ViewModel.ScreenshotHotkeyText, Mode=OneWay}" />
       </ctk:SettingsCard>
 
-      <ctk:SettingsCard Description="Go back to Ctrl + Alt + D, T and S." Header="Reset shortcuts">
+      <ctk:SettingsCard Description="Restore Ctrl+Alt+D, Ctrl+Alt+T and Ctrl+Alt+S." Header="Reset shortcuts">
         <ctk:SettingsCard.HeaderIcon>
           <FontIcon Glyph="&#xE777;" />
         </ctk:SettingsCard.HeaderIcon>
@@ -220,7 +220,7 @@
         Severity="Warning" />
 
       <TextBlock
-        Margin="1,16,0,4"
+        Margin="0,16,0,4"
         AutomationProperties.HeadingLevel="Level2"
         Style="{StaticResource BodyStrongTextBlockStyle}"
         Text="About" />

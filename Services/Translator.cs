@@ -130,8 +130,8 @@ public static partial class Translator
     public static async Task<LookupResult> Sentence(
         string text, string sourceCode, string targetCode, CancellationToken cancellationToken = default)
     {
-        var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" +
-            Uri.EscapeDataString(sourceCode) + "&tl=" + Uri.EscapeDataString(targetCode) + "&dt=t&dt=rm&dj=1";
+        var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl={Uri.EscapeDataString(sourceCode)}" +
+            $"&tl={Uri.EscapeDataString(targetCode)}&dt=t&dt=rm&dj=1";
         var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
         var result = Parse(json, text, targetCode);
 
@@ -215,8 +215,7 @@ public static partial class Translator
     {
         try
         {
-            var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
-                Uri.EscapeDataString(targetCode) + "&dt=t&dj=1";
+            var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={Uri.EscapeDataString(targetCode)}&dt=t&dj=1";
             var joined = string.Join("\n", lines.Select(line => line.Replace('\n', ' ')));
             var json = await Post(url, joined, cancellationToken).ConfigureAwait(false);
             var translation = Parse(json, joined, targetCode).Translation;
@@ -285,8 +284,7 @@ public static partial class Translator
     {
         try
         {
-            var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
-                Uri.EscapeDataString(targetCode) + "&dt=t&dj=1";
+            var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={Uri.EscapeDataString(targetCode)}&dt=t&dj=1";
             var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
 
             return Parse(json, text, targetCode).Translation;
@@ -318,9 +316,8 @@ public static partial class Translator
     {
         // hl sets the language of labels such as "noun", which follow the language of the translation.
         var labelCode = targetCode;
-        var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
-            Uri.EscapeDataString(targetCode) + "&hl=" + Uri.EscapeDataString(labelCode) +
-            "&dt=t&dt=bd&dt=md&dt=ex&dt=rm&dj=1";
+        var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={Uri.EscapeDataString(targetCode)}" +
+            $"&hl={Uri.EscapeDataString(labelCode)}&dt=t&dt=bd&dt=md&dt=ex&dt=rm&dj=1";
         var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
 
         return Parse(json, text, targetCode);
@@ -469,7 +466,7 @@ public static partial class Translator
         foreach (var gloss in glosses.EnumerateArray())
         {
             var example = GetString(gloss, "example");
-            var quoted = example.Length > 0 ? "“" + example + "”" : "";
+            var quoted = example.Length > 0 ? $"“{example}”" : "";
 
             entry.Items.Add(new DefinitionLine(
                 $"{entry.Items.Count + 1}.  {GetString(gloss, "gloss")}", quoted, GetLabels(gloss)));

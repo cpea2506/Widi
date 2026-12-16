@@ -135,7 +135,7 @@ public partial class App : Application
 
             if (settings.IsUpdateAvailable)
             {
-                tray?.Notify("Widi update", settings.UpdateMessage + " Open Settings to install it.");
+                tray?.Notify("Widi update", $"{settings.UpdateMessage} Open Settings to install it.");
             }
         }
         catch (Exception exception)
@@ -165,7 +165,7 @@ public partial class App : Application
             var captured = await SelectionCapture.Capture(atCursor);
             var text = captured.Text;
 
-            Logger.Write($"Captured {(text is null ? "nothing" : text.Length + " chars")}");
+            Logger.Write($"Captured {(text is null ? "nothing" : $"{text.Length} chars")}");
 
             if (string.IsNullOrWhiteSpace(text))
             {

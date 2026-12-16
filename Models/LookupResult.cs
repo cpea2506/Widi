@@ -61,7 +61,7 @@ public class DefinitionEntry
     /// <summary>
     /// Gets the section header shown above the definitions.
     /// </summary>
-    public string Header => Title + " · " + PartOfSpeech;
+    public string Header => $"{Title} · {PartOfSpeech}";
 
     /// <summary>
     /// Gets or sets the word for "Definitions" in the second language.

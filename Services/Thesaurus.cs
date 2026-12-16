@@ -51,7 +51,7 @@ public static class Thesaurus
     {
         try
         {
-            var url = "https://api.datamuse.com/sug?max=" + MaxSuggestions + "&s=" + Uri.EscapeDataString(prefix);
+            var url = $"https://api.datamuse.com/sug?max={MaxSuggestions}&s={Uri.EscapeDataString(prefix)}";
             using var document = await GetJson(url, cancellationToken).ConfigureAwait(false);
 
             return document.RootElement.EnumerateArray()
@@ -110,7 +110,7 @@ public static class Thesaurus
     private static async Task<List<ThesaurusGroup>> GetDictionary(string escaped, CancellationToken cancellationToken)
     {
         using var document = await GetJson(
-            "https://api.dictionaryapi.dev/api/v2/entries/en/" + escaped, cancellationToken).ConfigureAwait(false);
+            $"https://api.dictionaryapi.dev/api/v2/entries/en/{escaped}", cancellationToken).ConfigureAwait(false);
 
         var byPartOfSpeech = new Dictionary<string, (List<string> Synonyms, List<string> Antonyms)>();
 

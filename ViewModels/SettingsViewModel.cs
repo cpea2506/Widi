@@ -127,7 +127,7 @@ public partial class SettingsViewModel : ObservableObject
     /// <summary>
     /// Gets the version of the running app, for example "Version 1.2.0".
     /// </summary>
-    public static string VersionText => "Version " + Updater.CurrentVersion();
+    public static string VersionText => $"Version {Updater.CurrentVersion()}";
 
     /// <summary>
     /// Checks for a new release when the daily check is due. Used when the app starts.
@@ -303,7 +303,7 @@ public partial class SettingsViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            UpdateMessage = "Could not check for updates: " + exception.Message;
+            UpdateMessage = $"Could not check for updates: {exception.Message}";
         }
         finally
         {
@@ -326,7 +326,7 @@ public partial class SettingsViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            UpdateMessage = "Could not open the release page: " + exception.Message;
+            UpdateMessage = $"Could not open the release page: {exception.Message}";
         }
     }
 
@@ -378,7 +378,7 @@ public partial class SettingsViewModel : ObservableObject
         catch (Exception exception)
         {
             SetStartup(StartupTaskState.Disabled);
-            StartupMessage = "Could not change the startup setting: " + exception.Message;
+            StartupMessage = $"Could not change the startup setting: {exception.Message}";
         }
     }
 

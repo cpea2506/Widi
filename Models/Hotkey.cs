@@ -100,7 +100,7 @@ public record Hotkey(uint Modifiers, uint Key)
         {
             >= 0x30 and <= 0x39 => ((char)Key).ToString(),
             >= 0x41 and <= 0x5A => ((char)Key).ToString(),
-            >= 0x70 and <= 0x87 => "F" + (Key - 0x70 + 1).ToString(CultureInfo.InvariantCulture),
+            >= 0x70 and <= 0x87 => $"F{Key - 0x70 + 1}",
             0x20 => "Space",
             0xBC => ",",
             0xBE => ".",

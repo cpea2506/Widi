@@ -89,7 +89,7 @@ public static class SelectionCapture
                 }
             }
 
-            var outcome = text is null ? "unchanged" : text.Length + " chars";
+            var outcome = text is null ? "unchanged" : $"{text.Length} chars";
             Logger.Write($"Ctrl+C attempt {attempt + 1}: clipboard {outcome}");
         }
 

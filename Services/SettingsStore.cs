@@ -66,7 +66,7 @@ public static class SettingsStore
                 var all = Load();
                 all[key] = value;
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-                File.WriteAllLines(FilePath, all.Select(pair => pair.Key + "\t" + pair.Value));
+                File.WriteAllLines(FilePath, all.Select(pair => $"{pair.Key}\t{pair.Value}"));
             }
         }
         catch

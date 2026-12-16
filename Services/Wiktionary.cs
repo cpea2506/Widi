@@ -34,7 +34,7 @@ public static partial class Wiktionary
     {
         try
         {
-            var url = "https://en.wiktionary.org/api/rest_v1/page/definition/" + Uri.EscapeDataString(word);
+            var url = $"https://en.wiktionary.org/api/rest_v1/page/definition/{Uri.EscapeDataString(word)}";
             using var response = await Http.GetAsync(new Uri(url), cancellationToken).ConfigureAwait(false);
 
             if (!response.IsSuccessStatusCode)

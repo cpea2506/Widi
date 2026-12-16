@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 
 using Widi.Services;
+using Widi.ViewModels;
 
 using Windows.Graphics;
 
@@ -74,6 +75,19 @@ public sealed partial class TrayMenuWindow : Window
     private void OpenFlyout()
     {
         var flyout = (MenuFlyout)Anchor.Resources["TrayMenu"];
+        var settings = SettingsViewModel.Instance;
+
+        // The shortcuts can be changed in Settings, so the hints are read each time the menu opens.
+        foreach (var item in flyout.Items.OfType<MenuFlyoutItem>())
+        {
+            item.KeyboardAcceleratorTextOverride = (item.Tag as string) switch
+            {
+                "lookup" => settings.LookupHotkeyText,
+                "translate" => settings.TranslateHotkeyText,
+                _ => "",
+            };
+        }
+
         flyout.ShowAt(Anchor, new FlyoutShowOptions
         {
             Position = new Windows.Foundation.Point(0, anchorHeightDip),

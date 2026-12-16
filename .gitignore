@@ -5,22 +5,26 @@
 [Rr]elease/
 .vs/
 *.user
+*.rsuser
 *.suo
 *.userosscache
 *.sln.docstates
 artifacts/
 
-# Build logs
+# Build logs and crash dumps
 [Ll]og/
 [Ll]ogs/
 *.log
 *.binlog
+*.dmp
+*.stackdump
 
 # Test results
 [Tt]est[Rr]esult*/
 *.trx
 *.coverage
 *.coveragexml
+tests/artifacts-*/
 
 # NuGet
 *.nupkg
@@ -33,35 +37,59 @@ project.lock.json
 AppPackages/
 BundleArtifacts/
 *.msix
+*.msixbundle
 *.msixupload
 *.appx
 *.appxbundle
 *.appxupload
+*.appxsym
 
-# Publish output
+# Publish and release output
 publish/
+dist/
+release-notes.md
 *.pubxml
 PublishScripts/
 
-# Code analysis and tooling
+# Editors and tooling
+.vscode/
+.idea/
 _ReSharper*/
 *.DotSettings.user
 *.dotCover
-.idea/
+*.swp
+*~
 
 # Generated files
 Generated\ Files/
 *_wpftmp.csproj
 
-# Packages and UI test output
-*.msix
-tests/artifacts-*/
+# Backups and merge leftovers
+*.bak
+*.orig
+*.rej
+*.tmp
 
-# Certificates and secrets
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Certificates, keys and secrets
 *.pfx
+*.p12
 *.cer
+*.pem
+*.key
 *.snk
+*.publishsettings
 .env
+.env.*
 
-# Claude Code local settings
+# Claude Code local files
 .claude/settings.local.json
+.claude/worktrees/
+
+# Code index
+.codegraph/

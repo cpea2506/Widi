@@ -6,28 +6,19 @@ namespace Widi.Views;
 /// <summary>
 /// A group of related shortcuts with a heading.
 /// </summary>
-public sealed class ShortcutGroup
+/// <param name="title">The group heading.</param>
+/// <param name="items">The shortcuts in the group.</param>
+public sealed class ShortcutGroup(string title, List<ShortcutItem> items)
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ShortcutGroup"/> class.
-    /// </summary>
-    /// <param name="title">The group heading.</param>
-    /// <param name="items">The shortcuts in the group.</param>
-    public ShortcutGroup(string title, List<ShortcutItem> items)
-    {
-        Title = title;
-        Items = items;
-    }
-
     /// <summary>
     /// Gets the group heading.
     /// </summary>
-    public string Title { get; }
+    public string Title { get; } = title;
 
     /// <summary>
     /// Gets the shortcuts in the group.
     /// </summary>
-    public List<ShortcutItem> Items { get; }
+    public List<ShortcutItem> Items { get; } = items;
 }
 
 /// <summary>

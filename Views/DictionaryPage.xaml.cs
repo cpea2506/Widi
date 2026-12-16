@@ -14,6 +14,8 @@ namespace Widi.Views;
 /// </summary>
 public sealed partial class DictionaryPage : Page
 {
+    private TextBox? inputBox;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="DictionaryPage"/> class.
     /// </summary>
@@ -73,20 +75,58 @@ public sealed partial class DictionaryPage : Page
     private void QueryBox_Loaded(object sender, RoutedEventArgs e)
     {
         // The inner text box carries the input method and clipboard hooks that the auto suggest box hides.
+        // The page is cached and loads again after each navigation, so detach first and attach exactly once.
+        DetachInputBox();
+
         if (FindInnerBox() is not { } box)
         {
             return;
         }
 
+        inputBox = box;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(box, "QueryTextBox");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, "Word or phrase");
-        box.TextCompositionStarted += (_, _) => ViewModel.IsComposing = true;
-        box.TextCompositionEnded += (_, _) => ViewModel.EndComposition();
-        box.LostFocus += (_, _) => ViewModel.CommitHistory();
+        box.TextCompositionStarted += InputBox_TextCompositionStarted;
+        box.TextCompositionEnded += InputBox_TextCompositionEnded;
+        box.LostFocus += InputBox_LostFocus;
         box.SelectionFlyout = LookUpMenu.Create(() => box.SelectedText);
         box.ContextFlyout = LookUpMenu.Create(() => box.SelectedText);
     }
 
+    private void QueryBox_Unloaded(object sender, RoutedEventArgs e)
+    {
+        DetachInputBox();
+    }
+
+    private void DetachInputBox()
+    {
+        if (inputBox is not { } box)
+        {
+            return;
+        }
+
+        box.TextCompositionStarted -= InputBox_TextCompositionStarted;
+        box.TextCompositionEnded -= InputBox_TextCompositionEnded;
+        box.LostFocus -= InputBox_LostFocus;
+        box.SelectionFlyout = null;
+        box.ContextFlyout = null;
+        inputBox = null;
+    }
+
+    private void InputBox_TextCompositionStarted(TextBox sender, TextCompositionStartedEventArgs args)
+    {
+        ViewModel.IsComposing = true;
+    }
+
+    private void InputBox_TextCompositionEnded(TextBox sender, TextCompositionEndedEventArgs args)
+    {
+        ViewModel.EndComposition();
+    }
+
+    private void InputBox_LostFocus(object sender, RoutedEventArgs e)
+    {
+        ViewModel.CommitHistory();
+    }
     private void Suggestion_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is string word)

@@ -49,6 +49,7 @@
         AutomationProperties.AutomationId="QuerySearchBox"
         AutomationProperties.Name="Search"
         Loaded="QueryBox_Loaded"
+        Unloaded="QueryBox_Unloaded"
         PlaceholderText="Search a word or phrase"
         QuerySubmitted="QueryBox_QuerySubmitted"
         Text="{x:Bind ViewModel.Query, Mode=TwoWay}">

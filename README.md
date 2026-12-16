@@ -105,7 +105,6 @@ Select text in any app and press a shortcut, or open Widi from the tray icon. Cl
 | `Alt+Left` and `Alt+Right` | Back and forward |
 | `Ctrl+1` and `Ctrl+2` | Open the Dictionary and Translate pages |
 | `Ctrl+,` | Open Settings |
-| `Ctrl+M` | Minimize the window |
 | `Ctrl+W` | Close the window (the app keeps running in the tray) |
 | `Ctrl+Q` | Quit |
 | `Esc` | Close the popup |

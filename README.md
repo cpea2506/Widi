@@ -9,7 +9,7 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img width="890" height="697" alt="The Lookup page" src="https://github.com/user-attachments/assets/483d434a-7f14-48c7-b963-f56c6548d54e" /><br />
+      <img width="890" height="697" alt="The Lookup page" src="https://github.com/user-attachments/assets/b659fd36-0a52-437a-9789-93e914f90fc8" /><br />
       <sub><b>Lookup</b></sub>
     </td>
     <td align="center" width="50%">
@@ -23,7 +23,7 @@
       <sub><b>Lookup popup</b> at the selected word in Notepad</sub>
     </td>
     <td align="center" width="50%">
-      <img width="890" height="697" alt="The settings page" src="https://github.com/user-attachments/assets/ed134f33-a2a6-404f-85c1-8c4648deed73" /><br />
+      <img width="890" height="697" alt="The settings page" src="https://github.com/user-attachments/assets/b6137d4d-16a5-4719-95e0-596458aaff7c" /><br />
       <sub><b>Settings</b></sub>
     </td>
   </tr>

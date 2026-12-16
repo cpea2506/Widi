@@ -19,6 +19,7 @@ public sealed partial class TrayService : IDisposable
     private const uint TrayCallbackMessage = NativeMethods.WM_APP + 1;
     private const int VkControl = 0x11;
     private const int VkAlt = 0x12;
+    private const string WindowClassName = "WidiTrayWindow";
 
     private static TrayService? instance;
 
@@ -45,18 +46,12 @@ public sealed partial class TrayService : IDisposable
         windowProcedure = ProcessWindowMessage;
         instance = this;
         taskbarCreatedMessage = NativeMethods.RegisterWindowMessage("TaskbarCreated");
-        var windowClass = new NativeMethods.WNDCLASSEX
-        {
-            cbSize = (uint)Marshal.SizeOf<NativeMethods.WNDCLASSEX>(),
-            lpfnWndProc = Marshal.GetFunctionPointerForDelegate(windowProcedure),
-            hInstance = NativeMethods.GetModuleHandle(null),
-            lpszClassName = "WidiTrayWindow",
-        };
-        NativeMethods.RegisterClassEx(ref windowClass);
+        var instanceHandle = NativeMethods.GetModuleHandle(null);
+        RegisterWindowClass(instanceHandle);
         const uint windowPopupStyle = 0x80000000;
         hwnd = NativeMethods.CreateWindowEx(
-            0, windowClass.lpszClassName, "Widi", windowPopupStyle,
-            0, 0, 0, 0, 0, 0, windowClass.hInstance, 0);
+            0, WindowClassName, "Widi", windowPopupStyle,
+            0, 0, 0, 0, 0, 0, instanceHandle, 0);
 
         var icons = new nint[1];
 
@@ -175,6 +170,22 @@ public sealed partial class TrayService : IDisposable
         }
     }
 
+    private unsafe void RegisterWindowClass(nint instanceHandle)
+    {
+        // The class name is only read during the call, so it is pinned for that long.
+        fixed (char* className = WindowClassName)
+        {
+            var windowClass = new NativeMethods.WNDCLASSEX
+            {
+                cbSize = (uint)Marshal.SizeOf<NativeMethods.WNDCLASSEX>(),
+                lpfnWndProc = Marshal.GetFunctionPointerForDelegate(windowProcedure),
+                hInstance = instanceHandle,
+                lpszClassName = (nint)className,
+            };
+            NativeMethods.RegisterClassEx(ref windowClass);
+        }
+    }
+
     private static bool IsDown(int virtualKey)
     {
         return (NativeMethods.GetAsyncKeyState(virtualKey) & 0x8000) != 0;
@@ -196,7 +207,7 @@ public sealed partial class TrayService : IDisposable
 
     private NativeMethods.NOTIFYICONDATA CreateIconData(uint flags)
     {
-        return new NativeMethods.NOTIFYICONDATA
+        var data = new NativeMethods.NOTIFYICONDATA
         {
             cbSize = Marshal.SizeOf<NativeMethods.NOTIFYICONDATA>(),
             hWnd = hwnd,
@@ -204,10 +215,10 @@ public sealed partial class TrayService : IDisposable
             uFlags = flags,
             uCallbackMessage = TrayCallbackMessage,
             hIcon = icon,
-            szTip = "Widi",
-            szInfo = "",
-            szInfoTitle = "",
         };
+        data.SetTip("Widi");
+
+        return data;
     }
 
     private bool AddIcon()
@@ -257,8 +268,7 @@ public sealed partial class TrayService : IDisposable
     private void ShowBalloon(string title, string text)
     {
         var data = CreateIconData(NativeMethods.NIF_INFO);
-        data.szInfoTitle = title;
-        data.szInfo = text;
+        data.SetBalloon(title, text);
         data.dwInfoFlags = NativeMethods.NIIF_WARNING;
         NativeMethods.Shell_NotifyIcon(NativeMethods.NIM_MODIFY, ref data);
     }

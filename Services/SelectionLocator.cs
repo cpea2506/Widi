@@ -99,10 +99,10 @@ public static class SelectionLocator
 
     private static string GetWindowClass(nint hwnd)
     {
-        var name = new System.Text.StringBuilder(128);
-        _ = NativeMethods.GetClassName(hwnd, name, name.Capacity);
+        Span<char> name = stackalloc char[128];
+        var length = NativeMethods.GetClassName(hwnd, name);
 
-        return name.ToString();
+        return new string(name[..length]);
     }
 
     // Trimming removes the unused-looking placeholder members of the COM interfaces, which shifts the vtable slots.

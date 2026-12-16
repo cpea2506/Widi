@@ -7,7 +7,7 @@ namespace Widi.Services;
 /// Names, fields and layouts deliberately follow the native headers so that marshaling works, which is why
 /// this class does not follow the .NET naming rules.
 /// </summary>
-internal static class NativeMethods
+internal static partial class NativeMethods
 {
     public const uint WM_HOTKEY = 0x0312, WM_APP = 0x8000, WM_LBUTTONUP = 0x0202, WM_RBUTTONUP = 0x0205;
     public const uint WM_LBUTTONDOWN = 0x0201, WM_INPUT = 0x00FF;
@@ -24,163 +24,199 @@ internal static class NativeMethods
 
     public delegate nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    public static extern ushort RegisterClassEx(ref WNDCLASSEX windowClass);
+    [LibraryImport("user32.dll", EntryPoint = "RegisterClassExW")]
+    public static partial ushort RegisterClassEx(ref WNDCLASSEX windowClass);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    public static extern nint CreateWindowEx(
+    [LibraryImport("user32.dll", EntryPoint = "CreateWindowExW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
+    public static partial nint CreateWindowEx(
         uint exStyle, string className, string title, uint style, int x, int y, int width, int height,
         nint parent, nint menu, nint instance, nint param);
 
-    [DllImport("user32.dll")]
-    public static extern bool DestroyWindow(nint hwnd);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool DestroyWindow(nint hwnd);
 
-    [DllImport("user32.dll")]
-    public static extern nint DefWindowProc(nint hwnd, uint msg, nint wParam, nint lParam);
+    [LibraryImport("user32.dll", EntryPoint = "DefWindowProcW")]
+    public static partial nint DefWindowProc(nint hwnd, uint msg, nint wParam, nint lParam);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    public static extern uint RegisterWindowMessage(string name);
+    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial uint RegisterWindowMessage(string name);
 
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    public static extern nint GetModuleHandle(string? name);
+    [LibraryImport("kernel32.dll", EntryPoint = "GetModuleHandleW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial nint GetModuleHandle(string? name);
 
-    [DllImport("user32.dll")]
-    public static extern bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint virtualKey);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint virtualKey);
 
-    [DllImport("user32.dll")]
-    public static extern bool UnregisterHotKey(nint hwnd, int id);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool UnregisterHotKey(nint hwnd, int id);
 
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    public static extern bool Shell_NotifyIcon(uint message, ref NOTIFYICONDATA data);
+    [LibraryImport("shell32.dll", EntryPoint = "Shell_NotifyIconW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool Shell_NotifyIcon(uint message, ref NOTIFYICONDATA data);
 
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    public static extern uint ExtractIconEx(string file, int index, nint[]? large, nint[]? small, uint count);
+    [LibraryImport("shell32.dll", EntryPoint = "ExtractIconExW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial uint ExtractIconEx(string file, int index, [Out] nint[]? large, [Out] nint[]? small, uint count);
 
-    [DllImport("user32.dll")]
-    public static extern bool DestroyIcon(nint icon);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool DestroyIcon(nint icon);
 
-    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-    public static extern nint GetWindowLongPtr(nint hwnd, int index);
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    public static partial nint GetWindowLongPtr(nint hwnd, int index);
 
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-    public static extern nint SetWindowLongPtr(nint hwnd, int index, nint value);
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    public static partial nint SetWindowLongPtr(nint hwnd, int index, nint value);
 
-    [DllImport("user32.dll")]
-    public static extern bool SetLayeredWindowAttributes(nint hwnd, uint key, byte alpha, uint flags);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetLayeredWindowAttributes(nint hwnd, uint key, byte alpha, uint flags);
 
-    [DllImport("user32.dll")]
-    public static extern nint GetForegroundWindow();
+    [LibraryImport("user32.dll")]
+    public static partial nint GetForegroundWindow();
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    public static extern int GetWindowText(nint hwnd, System.Text.StringBuilder text, int maxCount);
+    public static unsafe int GetWindowText(nint hwnd, Span<char> text)
+    {
+        fixed (char* buffer = text)
+        {
+            return GetWindowText(hwnd, buffer, text.Length);
+        }
+    }
 
-    [DllImport("user32.dll")]
-    public static extern int GetMessage(out MSG msg, nint hwnd, uint min, uint max);
+    [LibraryImport("user32.dll", EntryPoint = "GetMessageW")]
+    public static partial int GetMessage(out MSG msg, nint hwnd, uint min, uint max);
 
-    [DllImport("user32.dll")]
-    public static extern bool TranslateMessage(ref MSG msg);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool TranslateMessage(ref MSG msg);
 
-    [DllImport("user32.dll")]
-    public static extern nint DispatchMessage(ref MSG msg);
+    [LibraryImport("user32.dll", EntryPoint = "DispatchMessageW")]
+    public static partial nint DispatchMessage(ref MSG msg);
 
-    [DllImport("user32.dll")]
-    public static extern bool PostThreadMessage(uint threadId, uint msg, nuint wParam, nint lParam);
+    [LibraryImport("user32.dll", EntryPoint = "PostThreadMessageW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool PostThreadMessage(uint threadId, uint msg, nuint wParam, nint lParam);
 
-    [DllImport("kernel32.dll")]
-    public static extern uint GetCurrentThreadId();
+    [LibraryImport("kernel32.dll")]
+    public static partial uint GetCurrentThreadId();
 
-    [DllImport("user32.dll", SetLastError = true)]
-    public static extern bool RegisterRawInputDevices([In] RAWINPUTDEVICE[] devices, uint count, uint size);
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool RegisterRawInputDevices(ReadOnlySpan<RAWINPUTDEVICE> devices, uint count, uint size);
 
-    [DllImport("user32.dll")]
-    public static extern uint GetRawInputData(
+    [LibraryImport("user32.dll")]
+    public static partial uint GetRawInputData(
         nint rawInput, uint command, out RAWMOUSEINPUT data, ref uint size, uint headerSize);
 
-    [DllImport("user32.dll", EntryPoint = "SetWindowsHookExW", SetLastError = true)]
-    public static extern nint SetWindowsHookExPtr(int hookId, nint procedure, nint module, uint threadId);
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowsHookExW", SetLastError = true)]
+    public static partial nint SetWindowsHookExPtr(int hookId, nint procedure, nint module, uint threadId);
 
-    [DllImport("user32.dll")]
-    public static extern nint CallNextHookEx(nint hook, int code, nint wParam, nint lParam);
+    [LibraryImport("user32.dll")]
+    public static partial nint CallNextHookEx(nint hook, int code, nint wParam, nint lParam);
 
-    [DllImport("user32.dll")]
-    public static extern bool UnhookWindowsHookEx(nint hook);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool UnhookWindowsHookEx(nint hook);
 
-    [DllImport("user32.dll")]
-    public static extern bool SetForegroundWindow(nint hwnd);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetForegroundWindow(nint hwnd);
 
-    [DllImport("user32.dll")]
-    public static extern uint GetWindowThreadProcessId(nint hwnd, out uint processId);
+    [LibraryImport("user32.dll")]
+    public static partial uint GetWindowThreadProcessId(nint hwnd, out uint processId);
 
-    [DllImport("user32.dll")]
-    public static extern bool AttachThreadInput(uint attachId, uint attachToId, bool attach);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool AttachThreadInput(
+        uint attachId, uint attachToId, [MarshalAs(UnmanagedType.Bool)] bool attach);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    public static extern int GetClassName(nint hwnd, System.Text.StringBuilder className, int maxCount);
+    public static unsafe int GetClassName(nint hwnd, Span<char> className)
+    {
+        fixed (char* buffer = className)
+        {
+            return GetClassName(hwnd, buffer, className.Length);
+        }
+    }
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    public static extern nint FindWindowEx(nint parent, nint childAfter, string className, string? title);
+    [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial nint FindWindowEx(nint parent, nint childAfter, string className, string? title);
 
-    [DllImport("user32.dll")]
-    public static extern nint SendMessageTimeout(
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageTimeoutW")]
+    public static partial nint SendMessageTimeout(
         nint hwnd, uint message, nuint wParam, nint lParam, uint flags, uint timeout, out nuint result);
 
-    [DllImport("user32.dll")]
-    public static extern bool GetGUIThreadInfo(uint threadId, ref GUITHREADINFO info);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetGUIThreadInfo(uint threadId, ref GUITHREADINFO info);
 
-    [DllImport("user32.dll")]
-    public static extern bool ClientToScreen(nint hwnd, ref POINT point);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool ClientToScreen(nint hwnd, ref POINT point);
 
-    [DllImport("user32.dll")]
-    public static extern nint WindowFromPoint(POINT point);
+    [LibraryImport("user32.dll")]
+    public static partial nint WindowFromPoint(POINT point);
 
-    [DllImport("user32.dll")]
-    public static extern nint GetAncestor(nint hwnd, uint flags);
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowTextW")]
+    private static unsafe partial int GetWindowText(nint hwnd, char* text, int maxCount);
 
-    [DllImport("user32.dll")]
-    public static extern bool GetCursorPos(out POINT point);
+    [LibraryImport("user32.dll", EntryPoint = "GetClassNameW")]
+    private static unsafe partial int GetClassName(nint hwnd, char* className, int maxCount);
 
-    [DllImport("user32.dll")]
-    public static extern uint GetDpiForWindow(nint hwnd);
+    [LibraryImport("user32.dll")]
+    public static partial nint GetAncestor(nint hwnd, uint flags);
 
-    [DllImport("user32.dll")]
-    public static extern short GetAsyncKeyState(int virtualKey);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetCursorPos(out POINT point);
 
-    [DllImport("user32.dll")]
-    public static extern uint GetClipboardSequenceNumber();
+    [LibraryImport("user32.dll")]
+    public static partial uint GetDpiForWindow(nint hwnd);
 
-    [DllImport("user32.dll", SetLastError = true)]
-    public static extern uint SendInput(uint count, INPUT[] inputs, int size);
+    [LibraryImport("user32.dll")]
+    public static partial short GetAsyncKeyState(int virtualKey);
 
-    [DllImport("user32.dll", SetLastError = true)]
-    public static extern bool OpenClipboard(nint owner);
+    [LibraryImport("user32.dll")]
+    public static partial uint GetClipboardSequenceNumber();
 
-    [DllImport("user32.dll")]
-    public static extern bool CloseClipboard();
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial uint SendInput(uint count, ReadOnlySpan<INPUT> inputs, int size);
 
-    [DllImport("user32.dll")]
-    public static extern bool EmptyClipboard();
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool OpenClipboard(nint owner);
 
-    [DllImport("user32.dll")]
-    public static extern nint GetClipboardData(uint format);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool CloseClipboard();
 
-    [DllImport("user32.dll")]
-    public static extern nint SetClipboardData(uint format, nint memory);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool EmptyClipboard();
 
-    [DllImport("user32.dll")]
-    public static extern bool IsClipboardFormatAvailable(uint format);
+    [LibraryImport("user32.dll")]
+    public static partial nint GetClipboardData(uint format);
 
-    [DllImport("kernel32.dll")]
-    public static extern nint GlobalAlloc(uint flags, nuint bytes);
+    [LibraryImport("user32.dll")]
+    public static partial nint SetClipboardData(uint format, nint memory);
 
-    [DllImport("kernel32.dll")]
-    public static extern nint GlobalFree(nint memory);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool IsClipboardFormatAvailable(uint format);
 
-    [DllImport("kernel32.dll")]
-    public static extern nint GlobalLock(nint memory);
+    [LibraryImport("kernel32.dll")]
+    public static partial nint GlobalAlloc(uint flags, nuint bytes);
 
-    [DllImport("kernel32.dll")]
-    public static extern bool GlobalUnlock(nint memory);
+    [LibraryImport("kernel32.dll")]
+    public static partial nint GlobalFree(nint memory);
 
+    [LibraryImport("kernel32.dll")]
+    public static partial nint GlobalLock(nint memory);
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GlobalUnlock(nint memory);
     /// <summary>
     /// Forces a window to the foreground even when another app owns it. The foreground lock would otherwise only
     /// flash the taskbar button, so the input queue of the current foreground thread is shared for a moment.
@@ -211,9 +247,10 @@ internal static class NativeMethods
     /// <returns>The window title, which is empty when there is none.</returns>
     public static string GetForegroundTitle()
     {
-        var title = new System.Text.StringBuilder(128);
-        _ = GetWindowText(GetForegroundWindow(), title, title.Capacity);
-        return title.ToString();
+        Span<char> title = stackalloc char[128];
+        var length = GetWindowText(GetForegroundWindow(), title);
+
+        return new string(title[..length]);
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -236,36 +273,76 @@ internal static class NativeMethods
         public RECT rcCaret;
     }
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    /// <summary>
+    /// The name pointers are not owned. The caller keeps the strings pinned while the structure is in use.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
     public struct WNDCLASSEX
     {
         public uint cbSize, style;
         public nint lpfnWndProc;
         public int cbClsExtra, cbWndExtra;
         public nint hInstance, hIcon, hCursor, hbrBackground;
-        public string? lpszMenuName;
-        public string lpszClassName;
+        public nint lpszMenuName;
+        public nint lpszClassName;
         public nint hIconSm;
     }
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    public struct NOTIFYICONDATA
+    /// <summary>
+    /// NOTIFYICONDATAW. The text fields are inline UTF-16 buffers so that the structure stays blittable.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct NOTIFYICONDATA
     {
         public int cbSize;
         public nint hWnd;
         public uint uID, uFlags, uCallbackMessage;
         public nint hIcon;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
-        public string szTip;
+        public fixed char szTip[128];
         public uint dwState, dwStateMask;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)]
-        public string szInfo;
+        public fixed char szInfo[256];
         public uint uVersion;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
-        public string szInfoTitle;
+        public fixed char szInfoTitle[64];
         public uint dwInfoFlags;
         public Guid guidItem;
         public nint hBalloonIcon;
+
+        /// <summary>
+        /// Sets the tooltip text, which is cut when it does not fit.
+        /// </summary>
+        /// <param name="value">The tooltip.</param>
+        public void SetTip(string value)
+        {
+            fixed (char* destination = szTip)
+            {
+                Copy(value, destination, 128);
+            }
+        }
+
+        /// <summary>
+        /// Sets the balloon title and text, which are cut when they do not fit.
+        /// </summary>
+        /// <param name="title">The balloon title.</param>
+        /// <param name="text">The balloon text.</param>
+        public void SetBalloon(string title, string text)
+        {
+            fixed (char* destination = szInfoTitle)
+            {
+                Copy(title, destination, 64);
+            }
+
+            fixed (char* destination = szInfo)
+            {
+                Copy(text, destination, 256);
+            }
+        }
+
+        private static void Copy(string value, char* destination, int capacity)
+        {
+            var buffer = new Span<char>(destination, capacity);
+            buffer.Clear();
+            value.AsSpan(0, Math.Min(value.Length, capacity - 1)).CopyTo(buffer);
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]

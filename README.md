@@ -30,7 +30,6 @@
 - **Translation, definitions and examples.** Part-of-speech labels, definitions and example translations are shown in the language of the translation. Definitions come from the English Wiktionary, with Google's definitions as the fallback, and show subject and register labels (for example Mathematics or informal) when the source has them.
 - **Synonyms and antonyms** for English words, grouped by part of speech (Free Dictionary and Datamuse).
 - **Similar words.** A list on the left follows what you type (Datamuse). Click a word to look it up.
-- **View menu.** Choose the full entry or the translation only.
 - **Back and forward history.** An entry is added when you press Enter, when the text stays unchanged for 1.5 seconds after a result, or when the search box loses focus.
 
 ### Look up from any app
@@ -76,7 +75,6 @@ Select text in any app and press a shortcut, or open Widi from the tray icon. Cl
 | `Ctrl+Alt+S` | Look up text from a screen region |
 | `Ctrl+Alt+click` | Look up the word under the pointer |
 | `Enter` | Look up the text in the search box at once |
-| `Ctrl+Enter` | Translate the text in the search box at once (translation only) |
 | `Ctrl+L` or `Ctrl+F` | Focus the search box |
 | `Alt+Left` and `Alt+Right` | Back and forward |
 | `Ctrl+1` and `Ctrl+2` | Open the Dictionary and Translate pages |

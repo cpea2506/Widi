@@ -24,7 +24,6 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
 
       <Button
@@ -58,21 +57,7 @@
         </AutoSuggestBox.QueryIcon>
       </AutoSuggestBox>
 
-      <SelectorBar
-        x:Name="ModeBar"
-        Grid.Column="3"
-        AutomationProperties.AutomationId="ViewModeSelector"
-        SelectionChanged="ModeBar_SelectionChanged">
-        <SelectorBarItem
-          x:Name="FullEntryItem"
-          AutomationProperties.AutomationId="ModeFullEntry"
-          IsSelected="True"
-          Text="Full entry" />
-        <SelectorBarItem
-          x:Name="TranslationOnlyItem"
-          AutomationProperties.AutomationId="ModeTranslationOnly"
-          Text="Translation only" />
-      </SelectorBar>    </Grid>
+    </Grid>
 
     <Grid Grid.Row="1" ColumnSpacing="12">
       <Grid.ColumnDefinitions>

@@ -25,8 +25,6 @@ public sealed partial class DictionaryPage : Page
     public DictionaryPage()
     {
         InitializeComponent();
-
-        ModeBar.SelectedItem = ViewModel.IsFullEntry ? FullEntryItem : TranslationOnlyItem;
     }
 
     /// <summary>
@@ -94,10 +92,6 @@ public sealed partial class DictionaryPage : Page
         box.ContextFlyout = LookUpMenu.Create(() => box.SelectedText);
     }
 
-    private void ModeBar_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
-    {
-        ViewModel.IsFullEntry = ReferenceEquals(sender.SelectedItem, FullEntryItem);
-    }
     private void Suggestion_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is string word)
@@ -108,13 +102,9 @@ public sealed partial class DictionaryPage : Page
 
     private void QueryBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
-        var isControlDown = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
-            .HasFlag(CoreVirtualKeyStates.Down);
-        ICommand command = isControlDown ? ViewModel.TranslateCommand : ViewModel.LookUpCommand;
-
-        if (command.CanExecute(null))
+        if (ViewModel.LookUpCommand.CanExecute(null))
         {
-            command.Execute(null);
+            ViewModel.LookUpCommand.Execute(null);
         }
     }
 }

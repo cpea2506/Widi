@@ -6,7 +6,7 @@ All notable changes to Widi are listed here. The format follows [Keep a Changelo
 
 ### Changed
 
-- Windows 11 look and feel: the macOS style menu bar is gone, search uses an AutoSuggestBox, the full entry and translation only modes use a SelectorBar, and the keyboard shortcuts are listed under Settings or F1.
+- Windows 11 look and feel: the macOS style menu bar is gone, search uses an AutoSuggestBox, the dictionary page only looks words up (translation lives on the Translate page), and the keyboard shortcuts are listed under Settings or F1.
 
 ## [1.0.0] - 2026-12-14
 

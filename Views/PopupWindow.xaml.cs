@@ -21,6 +21,7 @@ public sealed partial class PopupWindow : Window
     private const int GapDip = 6;
 
     private DispatcherQueueTimer? watchTimer;
+    private CancellationTokenSource? lookupSource;
     private nint windowHandle;
     private string text = "";
     private bool isShowing;
@@ -96,8 +97,17 @@ public sealed partial class PopupWindow : Window
             TaskScheduler.Default);
         Logger.Write($"Popup shown. Foreground now: {NativeMethods.GetForegroundTitle()}");
         StartDismissWatch();
+
+        // A new lookup replaces the one that is still running, so stop its requests instead of letting them finish.
+        var previous = lookupSource;
+        var source = new CancellationTokenSource();
+
+        lookupSource = source;
+        previous?.Cancel();
+        previous?.Dispose();
+
         Result.Clear();
-        await Result.Run(selection, full);
+        await Result.Run(selection, full, source.Token);
     }
 
     /// <summary>

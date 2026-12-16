@@ -12,7 +12,7 @@
   <Identity
     Name="CPea2506.Widi"
     Publisher="CN=3FFDC837-CCDF-4C23-8EA4-FB03D19D50F2"
-    Version="1.0.0.0" />
+    Version="1.1.0.0" />
 
   <mp:PhoneIdentity PhoneProductId="B733329E-9B6F-40B2-BECF-85794CCE9807" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 

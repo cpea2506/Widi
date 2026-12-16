@@ -55,6 +55,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = 'v${{ steps.version.outputs.number }}'
-          $notes = "Download the zip, extract it anywhere and run Widi.exe. The zip build keeps its settings in %LOCALAPPDATA%\Widi and has no Start with Windows option. Update by downloading the new zip."
+          $number = '${{ steps.version.outputs.number }}'
+          # The release notes are the matching section of CHANGELOG.md.
+          $changelog = Get-Content CHANGELOG.md -Raw
+          $section = [regex]::Match($changelog, "(?ms)^## \[$([regex]::Escape($number))\][^\r\n]*\r?\n(.*?)(?=^## \[|^\[Unreleased\]:)")
+          if (-not $section.Success) { throw "CHANGELOG.md has no section for $number." }
+          $install = "## Install`n`nDownload the zip, extract it anywhere and run Widi.exe. The zip build keeps its settings in %LOCALAPPDATA%\Widi and has no Start with Windows option. Update by downloading the new zip. Widi is also available on the [Microsoft Store](https://apps.microsoft.com/detail/9ntvgtgsf2kc)."
+          Set-Content release-notes.md ($section.Groups[1].Value.Trim() + "`n`n" + $install)
           $files = Get-ChildItem dist -File | ForEach-Object FullName
-          gh release create $tag @files --title "Widi $tag" --generate-notes --notes "$notes" --target "${{ github.sha }}" --repo "${{ github.repository }}"
+          gh release create $tag @files --title "Widi $tag" --notes-file release-notes.md --target "${{ github.sha }}" --repo "${{ github.repository }}"

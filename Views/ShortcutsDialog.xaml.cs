@@ -6,9 +6,29 @@ namespace Widi.Views;
 /// <summary>
 /// A group of related shortcuts with a heading.
 /// </summary>
-/// <param name="Title">The group heading.</param>
-/// <param name="Items">The shortcuts in the group.</param>
-public sealed record ShortcutGroup(string Title, IReadOnlyList<ShortcutItem> Items);
+public sealed class ShortcutGroup
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ShortcutGroup"/> class.
+    /// </summary>
+    /// <param name="title">The group heading.</param>
+    /// <param name="items">The shortcuts in the group.</param>
+    public ShortcutGroup(string title, List<ShortcutItem> items)
+    {
+        Title = title;
+        Items = items;
+    }
+
+    /// <summary>
+    /// Gets the group heading.
+    /// </summary>
+    public string Title { get; }
+
+    /// <summary>
+    /// Gets the shortcuts in the group.
+    /// </summary>
+    public List<ShortcutItem> Items { get; }
+}
 
 /// <summary>
 /// One shortcut row: an action and one or more key combinations that trigger it.
@@ -91,7 +111,7 @@ public sealed partial class ShortcutsDialog : ContentDialog
     /// <summary>
     /// Gets the shortcut groups shown in the dialog. Keep them in sync with the README.
     /// </summary>
-    public IReadOnlyList<ShortcutGroup> Groups { get; } =
+    public List<ShortcutGroup> Groups { get; } =
     [
         new("Global",
         [

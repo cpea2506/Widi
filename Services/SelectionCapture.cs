@@ -275,6 +275,13 @@ public static class SelectionCapture
             }
 
             var pointer = NativeMethods.GlobalLock(handle);
+
+            if (pointer == 0)
+            {
+                NativeMethods.GlobalFree(handle);
+                return;
+            }
+
             Marshal.Copy((text + "\0").ToCharArray(), 0, pointer, text.Length + 1);
             NativeMethods.GlobalUnlock(handle);
 

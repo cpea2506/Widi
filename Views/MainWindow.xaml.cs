@@ -184,22 +184,7 @@ public sealed partial class MainWindow : Window
     /// <returns>A task that completes when the dialog is closed.</returns>
     public async Task ShowShortcuts()
     {
-        var dialog = new ContentDialog
-        {
-            Title = "Keyboard shortcuts",
-            CloseButtonText = "Close",
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = Content.XamlRoot,
-            Content = new TextBlock
-            {
-                IsTextSelectionEnabled = true,
-                TextWrapping = TextWrapping.Wrap,
-                Text = "Ctrl+Alt+D\tLook up selection (anywhere)\nCtrl+Alt+T\tTranslate selection (anywhere)\n" +
-                    "Enter\tLook up\nCtrl+L / Ctrl+F\tFocus search\n" +
-                    "Alt+Left / Alt+Right\tBack / Forward\nCtrl+1 / Ctrl+2\tDictionary / Translate\n" +
-                    "Ctrl+,\tSettings\nCtrl+W\tClose window\nCtrl+Q\tQuit",
-            },
-        };
+        var dialog = new ShortcutsDialog { XamlRoot = Content.XamlRoot };
 
         await dialog.ShowAsync();
     }

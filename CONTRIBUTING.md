@@ -23,6 +23,8 @@ Declare new Win32 functions in `Services/NativeMethods.cs` with `[LibraryImport]
 
 Do not use collection expressions that target `IReadOnlyList<T>` or `IEnumerable<T>` on public types that XAML or WinRT can see (CsWinRT1032). Build a `List<T>` with the expression and assign that. Do not add new positional records or `init`-only properties to types that XAML templates bind to, because the XAML type-info generator fails on them.
 
+Every event subscription with += needs a matching -= when the subscriber lives shorter than the publisher, for example a cached page or a window that attaches to a control or a static object. Use a named method instead of a lambda so it can be removed, and detach in Unloaded or Closed. A subscription to an object that the subscriber owns and disposes together does not need one.
+
 Run these before a pull request:
 
 ```powershell

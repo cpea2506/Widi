@@ -6,6 +6,29 @@
 
 <p align="center">A dictionary and translator for Windows. Select text in any app and look it up in a small card next to it.</p>
 
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img width="890" height="697" alt="The Lookup page" src="https://github.com/user-attachments/assets/483d434a-7f14-48c7-b963-f56c6548d54e" /><br />
+      <sub><b>Lookup</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img width="890" height="697" alt="The Translate page" src="https://github.com/user-attachments/assets/5db61e01-c2b7-440c-a7ca-154b4fd892fb" /><br />
+      <sub><b>Translate</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img width="440" alt="The lookup popup at the selected word in Notepad" src="https://github.com/user-attachments/assets/100107cb-b413-4652-b4b7-3cac92c53567" /><br />
+      <sub><b>Lookup popup</b> at the selected word in Notepad</sub>
+    </td>
+    <td align="center" width="50%">
+      <img width="890" height="697" alt="The settings page" src="https://github.com/user-attachments/assets/ed134f33-a2a6-404f-85c1-8c4648deed73" /><br />
+      <sub><b>Settings</b></sub>
+    </td>
+  </tr>
+</table>
+
 <p align="center">
   <a href="https://github.com/cpea2506/Widi/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/cpea2506/Widi/actions/workflows/tests.yml/badge.svg" /></a>
   <a href="https://github.com/cpea2506/Widi/releases"><img alt="Release" src="https://img.shields.io/github/v/release/cpea2506/Widi?include_prereleases" /></a>
@@ -18,8 +41,7 @@
   <a href="#install">Install</a> ·
   <a href="#usage">Usage</a> ·
   <a href="#known-limits">Known limits</a> ·
-  <a href="#development">Development</a> ·
-  <a href="#screenshots">Screenshots</a>
+  <a href="#development">Development</a>
 </p>
 
 ## Features
@@ -141,33 +163,6 @@ tests/        PowerShell UI tests (ui-tests, tray-hotkey-tests, placement-tests)
 The UI tests in `tests` drive a real desktop with injected mouse and keyboard input. They need an unlocked, idle desktop, so they are not run in CI.
 
 </details>
-
-## Screenshots
-
-The screenshots show the dark theme. The app follows the Windows theme.
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img width="440" alt="The Lookup page" src="https://github.com/user-attachments/assets/a2beffad-2e6c-470e-b7c4-85270751a9e4" /><br />
-      <sub><b>Lookup</b></sub>
-    </td>
-    <td align="center" width="50%">
-      <img width="440" alt="The Translate page" src="https://github.com/user-attachments/assets/6716a451-089a-404d-a8c6-947f6fc977d7" /><br />
-      <sub><b>Translate</b></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img width="440" alt="The lookup popup at the selected word in Notepad" src="https://github.com/user-attachments/assets/100107cb-b413-4652-b4b7-3cac92c53567" /><br />
-      <sub><b>Lookup popup</b> at the selected word in Notepad</sub>
-    </td>
-    <td align="center" width="50%">
-      <img width="440" alt="The Settings page" src="https://github.com/user-attachments/assets/bfee60c6-cbf9-4f6e-a5ad-d57aa8392208" /><br />
-      <sub><b>Settings</b></sub>
-    </td>
-  </tr>
-</table>
 
 ## More
 

@@ -17,6 +17,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AppxSymbolPackageEnabled>false</AppxSymbolPackageEnabled>
     <Nullable>enable</Nullable>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- UI Automation is called through COM interfaces, which trimming would otherwise switch off. -->

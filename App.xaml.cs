@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
@@ -13,6 +15,10 @@ namespace Widi;
 /// <summary>
 /// The application. It owns the tray icon, the popup and the main window.
 /// </summary>
+[SuppressMessage(
+    "Design",
+    "CA1001:Types that own disposable fields should be disposable",
+    Justification = "The tray service lives as long as the process and QuitApp disposes it.")]
 public partial class App : Application
 {
     private TrayService? tray;

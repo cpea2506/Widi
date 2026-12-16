@@ -25,7 +25,7 @@ public partial class ResultViewModel : ObservableObject
     /// </summary>
     public string Hint { get; init; } =
         "Type a word and press Enter.\n" +
-        "Or select text in any app and press Ctrl+Alt+D to look it up, or Ctrl+Alt+T to translate it.";
+        "Or select text in any app and press the look-up shortcut. You can change it in Settings.";
 
     /// <summary>
     /// Gets or sets the current result, or null when there is none.
@@ -148,7 +148,7 @@ public partial class ResultViewModel : ObservableObject
     /// <summary>
     /// Gets a value indicating whether the idle hint is visible.
     /// </summary>
-    public bool HasHint => !IsBusy && !HasError && !HasResult;
+    public bool HasHint => Hint.Length > 0 && !IsBusy && !HasError && !HasResult;
 
     /// <summary>
     /// Runs a lookup and keeps the previous result visible until the new one arrives. A newer lookup that starts

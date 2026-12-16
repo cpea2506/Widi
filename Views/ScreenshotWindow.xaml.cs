@@ -19,7 +19,7 @@ public sealed partial class ScreenshotWindow : Window
 {
     private const double MinSelectionDip = 6;
 
-    private readonly Screenshot shot;
+    private Screenshot? shot;
     private readonly TaskCompletionSource<RectInt32?> completion = new();
 
     private bool isDragging;
@@ -54,7 +54,8 @@ public sealed partial class ScreenshotWindow : Window
     /// <returns>The region in physical pixels relative to the screenshot, or null when the user cancelled.</returns>
     public async Task<RectInt32?> Pick()
     {
-        var bounds = shot.Bounds;
+        var frozen = shot ?? throw new InvalidOperationException("The overlay can be picked from only once.");
+        var bounds = frozen.Bounds;
 
         AppWindow.MoveAndResize(bounds);
 
@@ -65,7 +66,7 @@ public sealed partial class ScreenshotWindow : Window
 
         using (var stream = bitmap.PixelBuffer.AsStream())
         {
-            await stream.WriteAsync(shot.Pixels);
+            await stream.WriteAsync(frozen.Pixels);
         }
 
         Picture.Source = bitmap;
@@ -98,6 +99,10 @@ public sealed partial class ScreenshotWindow : Window
         var result = await completion.Task;
 
         timer.Stop();
+
+        // The window object outlives Close, so release the large buffers explicitly.
+        Picture.Source = null;
+        shot = null;
         Close();
 
         return result;

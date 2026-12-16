@@ -70,7 +70,7 @@
 
 ### System
 
-- **Update check** (optional). The app checks GitHub releases about once a day and can open the release page, where you download the new zip.
+- **Update check** (optional, zip build only). The app checks GitHub releases about once a day and can open the release page, where you download the new zip. The Microsoft Store version is updated by the Store and makes no update check.
 
 > [!NOTE]
 > Translations come from the public Google Translate web endpoint. No API key is used, so an internet connection is required.

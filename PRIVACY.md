@@ -1,6 +1,6 @@
 # Privacy Policy for Widi
 
-Last updated: 2026-12-14
+Last updated: 2026-12-16
 
 Widi is a dictionary and translator for Windows. This policy explains what data the app handles.
 
@@ -16,7 +16,7 @@ To give you a result, Widi sends the text you look up or translate to these thir
 - Wiktionary (definitions)
 - Free Dictionary and Datamuse (synonyms, antonyms and similar words)
 
-Only the text you chose to look up, and the language codes, are sent. These services receive your IP address as part of the request and handle it under their own privacy policies. Widi also contacts GitHub about once a day to check for a new release, if automatic update is turned on.
+Only the text you chose to look up, and the language codes, are sent. These services receive your IP address as part of the request and handle it under their own privacy policies. The zip build also contacts GitHub about once a day to check for a new release, if automatic update is turned on. The Microsoft Store version makes no update check, because the Store updates it.
 
 ## Data that stays on your device
 

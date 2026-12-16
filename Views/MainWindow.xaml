@@ -3,7 +3,7 @@
   x:Class="Widi.Views.MainWindow"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  Title="Dictionary">
+  Title="Widi">
   <Window.SystemBackdrop>
     <MicaBackdrop />
   </Window.SystemBackdrop>
@@ -26,7 +26,7 @@
 
     <TitleBar
       x:Name="AppTitleBar"
-      Title="Dictionary"
+      Title="Widi"
       IsPaneToggleButtonVisible="True"
       PaneToggleRequested="AppTitleBar_PaneToggleRequested">
       <TitleBar.IconSource>

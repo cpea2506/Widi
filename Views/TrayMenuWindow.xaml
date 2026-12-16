@@ -3,7 +3,7 @@
   x:Class="Widi.Views.TrayMenuWindow"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  Title="Dictionary menu">
+  Title="Widi menu">
   <Grid x:Name="Anchor">
     <Grid.Resources>
       <MenuFlyout x:Key="TrayMenu" Closed="TrayMenu_Closed" Placement="TopEdgeAlignedLeft">
@@ -16,7 +16,7 @@
         </MenuFlyoutItem>
 
         <MenuFlyoutSeparator />
-        <MenuFlyoutItem AutomationProperties.AutomationId="TrayOpen" Click="Open_Click" Text="Open Dictionary">
+        <MenuFlyoutItem AutomationProperties.AutomationId="TrayOpen" Click="Open_Click" Text="Open Widi">
           <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A7;" /></MenuFlyoutItem.Icon>
         </MenuFlyoutItem>
 

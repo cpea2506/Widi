@@ -298,7 +298,7 @@ public partial class SettingsViewModel : ObservableObject
             pendingUpdate = found;
             IsUpdateAvailable = found is not null;
             UpdateMessage = found is null
-                ? "Dictionary is up to date."
+                ? "Widi is up to date."
                 : $"Version {found.Version} is available.";
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -322,7 +322,7 @@ public partial class SettingsViewModel : ObservableObject
         try
         {
             Updater.OpenReleasePage(pendingUpdate);
-            UpdateMessage = "The release page is open. Download the zip and replace this folder to update Dictionary.";
+            UpdateMessage = "The release page is open. Download the zip and replace this folder to update Widi.";
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -390,7 +390,7 @@ public partial class SettingsViewModel : ObservableObject
         StartupMessage = state switch
         {
             StartupTaskState.DisabledByUser =>
-                "Startup is turned off for Dictionary in Windows Settings > Apps > Startup. " +
+                "Startup is turned off for Widi in Windows Settings > Apps > Startup. " +
                 "Turn it on there to enable this option.",
             StartupTaskState.DisabledByPolicy => "Startup is disabled by the policy of your organization.",
             StartupTaskState.EnabledByPolicy => "Startup is required by the policy of your organization.",

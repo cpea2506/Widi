@@ -82,7 +82,7 @@ function Invoke-Trigger([string]$Mode, $Point, $Far) {
         [Pt]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [Pt]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero)
     }
     $end = (Get-Date).AddSeconds(10); $popup = [IntPtr]::Zero
-    while ((Get-Date) -lt $end -and $popup -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 150; $popup = [Pt]::FindTitle('Dictionary lookup') }
+    while ((Get-Date) -lt $end -and $popup -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 150; $popup = [Pt]::FindTitle('Widi lookup') }
     Start-Sleep -Milliseconds 400
     $step = ((Get-LogTail | Select-Object -Skip $before) | Where-Object { $_ -match "Selection rectangle from step '(.+)'" } | Select-Object -Last 1)
     $step = if ($step -match "step '(.+)'") { $Matches[1] } else { 'none' }
@@ -91,7 +91,7 @@ function Invoke-Trigger([string]$Mode, $Point, $Far) {
     # Dismiss with Esc and wait for the popup to go.
     if ($popup -ne [IntPtr]::Zero) {
         [Pt]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero); [Pt]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero)
-        $end = (Get-Date).AddSeconds(3); while ((Get-Date) -lt $end -and [Pt]::FindTitle('Dictionary lookup') -ne [IntPtr]::Zero) { Start-Sleep -Milliseconds 100 }
+        $end = (Get-Date).AddSeconds(3); while ((Get-Date) -lt $end -and [Pt]::FindTitle('Widi lookup') -ne [IntPtr]::Zero) { Start-Sleep -Milliseconds 100 }
     }
     return @{ Rect = $rect; Step = $step }
 }

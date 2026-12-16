@@ -50,7 +50,7 @@ function Get-TrayIconRect {
     $root = [Windows.Automation.AutomationElement]::RootElement
     $name = [Windows.Automation.AutomationElement]::NameProperty
     $tb = $root.FindFirst('Children', (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty, 'Shell_TrayWnd')))
-    $icon = $tb.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition($name, 'Dictionary')))
+    $icon = $tb.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition($name, 'Widi')))
     if (-not $icon) {   # hidden in the overflow flyout (it may already be open)
         $ovCond = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty, 'TopLevelWindowForOverflowXamlIsland')
         $ov = $root.FindFirst('Children', $ovCond)
@@ -59,7 +59,7 @@ function Get-TrayIconRect {
             Start-Sleep -Seconds 1
             $ov = $root.FindFirst('Children', $ovCond)
         }
-        $icon = $ov.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition($name, 'Dictionary')))
+        $icon = $ov.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition($name, 'Widi')))
     }
     if (-not $icon) { throw 'Tray icon not found.' }
     $icon.Current.BoundingRectangle
@@ -71,14 +71,14 @@ function Open-TrayMenu {
 }
 function Hide-Popup {
     # Focus the popup and press Esc (its own dismissal); fall back to clicking elsewhere (focus loss hides it).
-    $p = Get-AppWindows | Where-Object { $_.title -eq 'Dictionary lookup' } | Select-Object -First 1
+    $p = Get-AppWindows | Where-Object { $_.title -eq 'Widi lookup' } | Select-Object -First 1
     if ($p) { [Tin]::SetForegroundWindow([IntPtr][int64]$p.hwnd) | Out-Null; Start-Sleep -Milliseconds 400; Send-Chord @(0x1B) }
     Start-Sleep -Milliseconds 500
-    if (Get-AppWindows | Where-Object { $_.title -eq 'Dictionary lookup' }) {
+    if (Get-AppWindows | Where-Object { $_.title -eq 'Widi lookup' }) {
         $rc = New-Object Tin+RECT; [Tin]::GetWindowRect($script:win.MainWindowHandle, [ref]$rc) | Out-Null
         Send-Click ($rc.R - 150) ($rc.B - 150)
     }
-    Wait-NoAppWindow 'Dictionary lookup'
+    Wait-NoAppWindow 'Widi lookup'
 }
 function Select-Word {
     [Tin]::SetForegroundWindow($script:win.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 800
@@ -86,7 +86,7 @@ function Select-Word {
     Send-Click ($rc.L + 60) ($rc.T + 150) -Times 2; Start-Sleep -Milliseconds 400
 }
 function Assert-PopupShows([string]$Text) {
-    $p = Wait-AppWindow 'Dictionary lookup'
+    $p = Wait-AppWindow 'Widi lookup'
     & winapp ui wait-for $Text --contains -t 10000 -w ([string]$p.hwnd) | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Popup does not show '$Text'." }
 }
@@ -103,9 +103,9 @@ try {
     Test-Step 'Ctrl+Alt+D looks up the selection in Notepad' { Select-Word; Send-Chord @(0x11, 0x12, 0x44); Assert-PopupShows 'serendipity'; Hide-Popup }
     Test-Step 'Ctrl+Alt+T translates the selection in Notepad' { Select-Word; Send-Chord @(0x11, 0x12, 0x54); Assert-PopupShows 'serendipity'; Hide-Popup }
     Test-Step 'Tray icon left-click opens the main window' {
-        $h = [string](Get-AppWindows | Where-Object { $_.title -eq 'Dictionary' } | Select-Object -First 1).hwnd
+        $h = [string](Get-AppWindows | Where-Object { $_.title -eq 'Widi' } | Select-Object -First 1).hwnd
         if ($h) { & winapp ui invoke MenuFile -w $h | Out-Null; & winapp ui invoke MenuClose -w $h | Out-Null; Start-Sleep -Seconds 1 }   # hide it to the tray first
-        Click-Tray; Wait-AppWindow 'Dictionary' | Out-Null
+        Click-Tray; Wait-AppWindow 'Widi' | Out-Null
     }
     foreach ($item in @(@('TrayLookUp', 'Look Up Selection'), @('TrayTranslate', 'Translate Selection'))) {
         Test-Step "Tray menu: $($item[1]) on a Notepad selection" {
@@ -115,10 +115,10 @@ try {
             Assert-PopupShows 'serendipity'; Hide-Popup
         }
     }
-    Test-Step 'Tray menu: Open Dictionary' {
+    Test-Step 'Tray menu: Open Widi' {
         $menu = Open-TrayMenu
         & winapp ui invoke TrayOpen -w ([string]$menu.hwnd) | Out-Null
-        Wait-AppWindow 'Dictionary' | Out-Null
+        Wait-AppWindow 'Widi' | Out-Null
     }
 } catch { $results.Add(@{ name = 'Setup / execution'; status = 'FAIL'; detail = "$_" }) }
 finally {

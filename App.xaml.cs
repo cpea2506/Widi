@@ -135,7 +135,7 @@ public partial class App : Application
 
             if (settings.IsUpdateAvailable)
             {
-                tray?.Notify("Dictionary update", settings.UpdateMessage + " Open Settings to install it.");
+                tray?.Notify("Widi update", settings.UpdateMessage + " Open Settings to install it.");
             }
         }
         catch (Exception exception)
@@ -205,7 +205,7 @@ public partial class App : Application
 
             if (shot is null)
             {
-                tray?.Notify("Dictionary", "The screen could not be captured.");
+                tray?.Notify("Widi", "The screen could not be captured.");
                 return;
             }
 
@@ -223,7 +223,7 @@ public partial class App : Application
 
             if (string.IsNullOrWhiteSpace(text))
             {
-                tray?.Notify("Dictionary", "No text was found in the selected area.");
+                tray?.Notify("Widi", "No text was found in the selected area.");
                 return;
             }
 

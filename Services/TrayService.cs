@@ -107,7 +107,7 @@ public sealed partial class TrayService : IDisposable
 
         var message = $"{string.Join(", ", failed)} is already used by another app or is not allowed. " +
             "Choose another shortcut in Settings.";
-        ShowBalloon("Dictionary", message);
+        ShowBalloon("Widi", message);
 
         return message;
     }
@@ -204,7 +204,7 @@ public sealed partial class TrayService : IDisposable
             uFlags = flags,
             uCallbackMessage = TrayCallbackMessage,
             hIcon = icon,
-            szTip = "Dictionary",
+            szTip = "Widi",
             szInfo = "",
             szInfoTitle = "",
         };

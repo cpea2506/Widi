@@ -58,7 +58,7 @@ function Invoke-Ui {
     Invoke-WinAppChecked (@('ui') + $Arguments + $sel)
 }
 function Get-Windows { @(Invoke-WinAppChecked @('ui', 'list-windows', '-a', "$script:AppPid", '--json') | ConvertFrom-Json) }
-function Get-MainHwnd { [string](Get-Windows | Where-Object { $_.title -eq 'Dictionary' } | Select-Object -First 1).hwnd }
+function Get-MainHwnd { [string](Get-Windows | Where-Object { $_.title -eq 'Widi' } | Select-Object -First 1).hwnd }
 function Test-UI {
     param([string]$Name, [scriptblock]$Script)
     if (-not ($Filter | Where-Object { $Name -like $_ })) { return }
@@ -175,7 +175,7 @@ try {
             [Inp]::SetCursorPos($r.L + 60, $r.T + 150) | Out-Null; Start-Sleep -Milliseconds 300
             function Wait-Popup([bool]$Visible, [int]$Seconds = 6) {
                 $end = (Get-Date).AddSeconds($Seconds)
-                while ((Get-Date) -lt $end) { if (([Inp]::FindTitle('Dictionary lookup') -ne [IntPtr]::Zero) -eq $Visible) { return $true }; Start-Sleep -Milliseconds 100 }
+                while ((Get-Date) -lt $end) { if (([Inp]::FindTitle('Widi lookup') -ne [IntPtr]::Zero) -eq $Visible) { return $true }; Start-Sleep -Milliseconds 100 }
                 return $false
             }
             # Presses Ctrl+Alt, clicks the word and returns with the modifiers STILL HELD (bug B: popup must not wait for the release).
@@ -199,7 +199,7 @@ try {
             }
             # Asserts that the popup opens at the bottom right of the selection and not at the pointer.
             function Assert-PopupAtSelection([string]$Label, $Selection) {
-                $popupHandle = [Inp]::FindTitle('Dictionary lookup')
+                $popupHandle = [Inp]::FindTitle('Widi lookup')
                 $pr = New-Object Inp+RECT; [Inp]::GetWindowRect($popupHandle, [ref]$pr) | Out-Null
                 if ($null -eq $Selection) { Write-Host "  [$Label] selection rectangle not exposed by the app: fallback placement, not asserted"; return }
                 $dx = [math]::Abs($pr.L - ($Selection.X + $Selection.Width)); $dy = [math]::Abs($pr.T - ($Selection.Y + $Selection.Height))
@@ -212,12 +212,12 @@ try {
             $shown = Wait-Popup $true
             Stop-HeldKeys
             if (-not $shown) { throw 'Popup did not appear while Ctrl+Alt were still held.' }
-            $popup = Get-Windows | Where-Object { $_.title -eq 'Dictionary lookup' } | Select-Object -First 1
+            $popup = Get-Windows | Where-Object { $_.title -eq 'Widi lookup' } | Select-Object -First 1
             if (-not $popup) { throw 'Popup did not appear.' }
             $ph = [string]$popup.hwnd
             Invoke-Ui @('wait-for', 'serendipity', '--contains', '-t', '10000') -Window $ph
             Save-Screenshot '04-popup.png' $ph
-            $clickPopup = New-Object Inp+RECT; [Inp]::GetWindowRect([Inp]::FindTitle('Dictionary lookup'), [ref]$clickPopup) | Out-Null   # Checked below, once Notepad has the focus again.
+            $clickPopup = New-Object Inp+RECT; [Inp]::GetWindowRect([Inp]::FindTitle('Widi lookup'), [ref]$clickPopup) | Out-Null   # Checked below, once Notepad has the focus again.
 
             # Bug A: a click outside dismisses at once, without the popup ever having been focused by the user.
             [Inp]::SetCursorPos($r.L + 60, $r.T + 80) | Out-Null; Start-Sleep -Milliseconds 200
@@ -248,11 +248,11 @@ try {
             } else { Write-Host '  [click] selection rectangle not exposed: fallback placement, not asserted' }
             [Inp]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero); [Inp]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero)
             if (-not (Wait-Popup $false 2)) { throw 'Popup stayed open after Esc (hotkey).' }
-            # Open in Dictionary.
+            # Open in Widi.
             Start-Sleep -Milliseconds 700
             Start-HeldClick; $shown = Wait-Popup $true; Stop-HeldKeys
             if (-not $shown) { throw 'Popup did not appear for the Open check.' }
-            $popup = Get-Windows | Where-Object { $_.title -eq 'Dictionary lookup' } | Select-Object -First 1
+            $popup = Get-Windows | Where-Object { $_.title -eq 'Widi lookup' } | Select-Object -First 1
             $ph = [string]$popup.hwnd
             Invoke-Ui @('wait-for', 'serendipity', '--contains', '-t', '10000') -Window $ph
             Invoke-Ui @('invoke', 'OpenInDictionaryButton') -Window $ph
@@ -260,7 +260,7 @@ try {
         } finally {
             # Close only our tab (Notepad may hold other tabs of the user's); Ctrl+W on the active tab.
             if ($win) {
-                # A lone Alt tap lets this process take the foreground (the Dictionary window is in front after "Open in Dictionary").
+                # A lone Alt tap lets this process take the foreground (the Widi window is in front after "Open in Widi").
                 [Inp]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [Inp]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
                 [Inp]::SetForegroundWindow($win.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 700
                 if ([Inp]::ForegroundTitle() -like "$name*") {   # never send Ctrl+W unless our Notepad tab is in front

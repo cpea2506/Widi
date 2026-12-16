@@ -36,7 +36,7 @@ public static class LookUpMenu
     }
 
     /// <summary>
-    /// Builds a command bar flyout whose extra "Look Up" command opens the selection in the Dictionary.
+    /// Builds a command bar flyout whose extra "Look Up" command opens the selection in Widi.
     /// </summary>
     /// <param name="getSelection">Returns the text that is currently selected.</param>
     /// <returns>The new flyout.</returns>

@@ -73,7 +73,7 @@
         Text="General" />
 
       <ctk:SettingsCard
-        Description="Keep Dictionary running in the notification area so the hotkeys always work."
+        Description="Keep Widi running in the notification area so the hotkeys always work."
         Header="Start with Windows"
         Visibility="{x:Bind local:SettingsViewModel.IsStartupSupported, Mode=OneTime}">
         <ctk:SettingsCard.HeaderIcon>
@@ -226,7 +226,7 @@
         Text="About" />
       <ctk:SettingsCard
         Description="Lookups are sent to Google Translate's public web endpoint. Closing the window keeps the app in the notification area; use its menu to quit."
-        Header="Dictionary">
+        Header="Widi">
         <ctk:SettingsCard.HeaderIcon>
           <FontIcon Glyph="&#xE946;" />
         </ctk:SettingsCard.HeaderIcon>

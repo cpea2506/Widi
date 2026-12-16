@@ -68,8 +68,14 @@ public sealed partial class TrayMenuWindow : Window
         }
         else
         {
-            Anchor.Loaded += (_, _) => OpenFlyout();
+            Anchor.Loaded += OnAnchorLoaded;
         }
+    }
+
+    private void OnAnchorLoaded(object sender, RoutedEventArgs e)
+    {
+        Anchor.Loaded -= OnAnchorLoaded;
+        OpenFlyout();
     }
 
     private void OpenFlyout()

@@ -43,6 +43,7 @@ public sealed partial class PopupWindow : Window
         AppWindow.SetPresenter(presenter);
         AppWindow.IsShownInSwitchers = false;
 
+        Closed += (_, _) => watchTimer?.Stop();
         Activated += (_, e) =>
         {
             if (e.WindowActivationState == WindowActivationState.Deactivated && !isShowing)

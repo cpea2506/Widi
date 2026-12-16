@@ -471,7 +471,16 @@ public sealed partial class TrayService : IDisposable
     private async Task RunRawFallback()
     {
         var started = Environment.TickCount64;
-        await Task.Delay(150);
+
+        try
+        {
+            await Task.Delay(150, cancellation.Token);
+        }
+        catch (Exception exception) when (exception is OperationCanceledException or ObjectDisposedException)
+        {
+            // The service was disposed while waiting.
+            return;
+        }
 
         if (lastMouseLookupTick < started)
         {

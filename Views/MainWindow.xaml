@@ -9,8 +9,17 @@
   </Window.SystemBackdrop>
 
   <Grid x:Name="Root">
+    <Grid.KeyboardAccelerators>
+      <KeyboardAccelerator Key="W" Invoked="Close_Invoked" Modifiers="Control" />
+      <KeyboardAccelerator Key="Q" Invoked="Quit_Invoked" Modifiers="Control" />
+      <KeyboardAccelerator Key="F" Invoked="Find_Invoked" Modifiers="Control" />
+      <KeyboardAccelerator Key="Number1" Invoked="GoDictionary_Invoked" Modifiers="Control" />
+      <KeyboardAccelerator Key="Number2" Invoked="GoTranslate_Invoked" Modifiers="Control" />
+      <KeyboardAccelerator Key="Left" Invoked="Back_Invoked" Modifiers="Menu" />
+      <KeyboardAccelerator Key="Right" Invoked="Forward_Invoked" Modifiers="Menu" />
+      <KeyboardAccelerator Key="F1" Invoked="Shortcuts_Invoked" />
+    </Grid.KeyboardAccelerators>
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
@@ -25,73 +34,11 @@
       </TitleBar.IconSource>
     </TitleBar>
 
-    <MenuBar Grid.Row="1" AutomationProperties.AutomationId="MainMenuBar">
-      <MenuBarItem Title="File" AutomationProperties.AutomationId="MenuFile">
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuLookUpSelection" Click="LookUpSelection_Click" KeyboardAcceleratorTextOverride="Ctrl+Alt+D" Text="Look Up Selection" />
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuTranslateSelection" Click="TranslateSelection_Click" KeyboardAcceleratorTextOverride="Ctrl+Alt+T" Text="Translate Selection" />
-        <MenuFlyoutSeparator />
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuClose" Click="CloseWindow_Click" Text="Close Window">
-          <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="W" Modifiers="Control" /></MenuFlyoutItem.KeyboardAccelerators>
-        </MenuFlyoutItem>
 
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuQuit" Click="Quit_Click" Text="Quit Dictionary">
-          <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="Q" Modifiers="Control" /></MenuFlyoutItem.KeyboardAccelerators>
-        </MenuFlyoutItem>
-      </MenuBarItem>
-
-      <MenuBarItem Title="Edit" AutomationProperties.AutomationId="MenuEdit">
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuCut" Click="Cut_Click" KeyboardAcceleratorTextOverride="Ctrl+X" Text="Cut" />
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuCopy" Click="Copy_Click" KeyboardAcceleratorTextOverride="Ctrl+C" Text="Copy" />
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuPaste" Click="Paste_Click" KeyboardAcceleratorTextOverride="Ctrl+V" Text="Paste" />
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuSelectAll" Click="SelectAll_Click" KeyboardAcceleratorTextOverride="Ctrl+A" Text="Select All" />
-        <MenuFlyoutSeparator />
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuFind" Click="Find_Click" Text="Search">
-          <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="F" Modifiers="Control" /></MenuFlyoutItem.KeyboardAccelerators>
-        </MenuFlyoutItem>
-      </MenuBarItem>
-
-      <MenuBarItem Title="View" AutomationProperties.AutomationId="MenuView">
-        <RadioMenuFlyoutItem x:Name="FullEntryItem" AutomationProperties.AutomationId="MenuFullEntry" Click="FullEntry_Click" GroupName="ViewMode" IsChecked="True" Text="Full Entry" />
-        <RadioMenuFlyoutItem x:Name="TranslationOnlyItem" AutomationProperties.AutomationId="MenuTranslationOnly" Click="TranslationOnly_Click" GroupName="ViewMode" Text="Translation Only" />
-      </MenuBarItem>
-
-      <MenuBarItem Title="Go" AutomationProperties.AutomationId="MenuGo">
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuBack" Click="Back_Click" Text="Back">
-          <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="Left" Modifiers="Menu" /></MenuFlyoutItem.KeyboardAccelerators>
-        </MenuFlyoutItem>
-
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuForward" Click="Forward_Click" Text="Forward">
-          <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="Right" Modifiers="Menu" /></MenuFlyoutItem.KeyboardAccelerators>
-        </MenuFlyoutItem>
-
-        <MenuFlyoutSeparator />
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuDictionary" Click="GoDictionary_Click" Text="Dictionary">
-          <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="Number1" Modifiers="Control" /></MenuFlyoutItem.KeyboardAccelerators>
-        </MenuFlyoutItem>
-
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuTranslatePage" Click="GoTranslate_Click" Text="Translate">
-          <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="Number2" Modifiers="Control" /></MenuFlyoutItem.KeyboardAccelerators>
-        </MenuFlyoutItem>
-
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuSettings" Click="GoSettings_Click" KeyboardAcceleratorTextOverride="Ctrl+," Text="Settings" />
-      </MenuBarItem>
-
-      <MenuBarItem Title="Window" AutomationProperties.AutomationId="MenuWindow">
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuMinimize" Click="Minimize_Click" Text="Minimize">
-          <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="M" Modifiers="Control" /></MenuFlyoutItem.KeyboardAccelerators>
-        </MenuFlyoutItem>
-
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuZoom" Click="Zoom_Click" Text="Zoom" />
-      </MenuBarItem>
-
-      <MenuBarItem Title="Help" AutomationProperties.AutomationId="MenuHelp">
-        <MenuFlyoutItem AutomationProperties.AutomationId="MenuShortcuts" Click="Shortcuts_Click" Text="Keyboard Shortcuts" />
-      </MenuBarItem>
-    </MenuBar>
 
     <NavigationView
       x:Name="Nav"
-      Grid.Row="2"
+      Grid.Row="1"
       AutomationProperties.AutomationId="MainNavigation"
       IsBackButtonVisible="Collapsed"
       IsPaneToggleButtonVisible="False"

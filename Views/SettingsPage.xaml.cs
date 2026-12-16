@@ -91,6 +91,11 @@ public sealed partial class SettingsPage : Page
         }
     }
 
+    private void ShowShortcuts_Click(object sender, RoutedEventArgs e)
+    {
+        _ = App.Main.ShowShortcuts();
+    }
+
     private void ResetHotkeys_Click(object sender, RoutedEventArgs e)
     {
         ViewModel.LookupHotkey = SettingsViewModel.DefaultLookup;

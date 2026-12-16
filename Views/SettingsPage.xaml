@@ -138,7 +138,7 @@
         Text="Shortcuts" />
 
       <ctk:SettingsCard
-        Description="Hold Ctrl+Alt and click a word in any app to see its Quick Look card."
+        Description="Hold Ctrl+Alt and click a word in any app to see its lookup popup."
         Header="Ctrl+Alt+click to look up">
         <ctk:SettingsCard.HeaderIcon>
           <FontIcon Glyph="&#xE962;" />
@@ -225,6 +225,17 @@
         <ctk:SettingsCard.HeaderIcon>
           <FontIcon Glyph="&#xE946;" />
         </ctk:SettingsCard.HeaderIcon>
+      </ctk:SettingsCard>
+
+      <ctk:SettingsCard Description="See every shortcut in one place (F1)." Header="Keyboard shortcuts">
+        <ctk:SettingsCard.HeaderIcon>
+          <FontIcon Glyph="&#xE765;" />
+        </ctk:SettingsCard.HeaderIcon>
+
+        <Button
+          AutomationProperties.AutomationId="ShowShortcuts"
+          Click="ShowShortcuts_Click"
+          Content="Show" />
       </ctk:SettingsCard>
     </StackPanel>
   </ScrollViewer>

@@ -100,11 +100,6 @@ public sealed partial class MainWindow : Window
         await App.Dictionary.Run(text, full);
     }
 
-    private static DependencyObject? GetFocusedElement(Window window)
-    {
-        return FocusManager.GetFocusedElement(window.Content.XamlRoot) as DependencyObject;
-    }
-
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         var target = args.IsSettingsSelected ? typeof(SettingsPage)
@@ -128,140 +123,72 @@ public sealed partial class MainWindow : Window
         args.Handled = true;
     }
 
-    private void LookUpSelection_Click(object sender, RoutedEventArgs e)
-    {
-        App.Trigger(true);
-    }
-
-    private void TranslateSelection_Click(object sender, RoutedEventArgs e)
-    {
-        App.Trigger(false);
-    }
-
-    private void CloseWindow_Click(object sender, RoutedEventArgs e)
-    {
-        AppWindow.Hide();
-    }
-
-    private void Quit_Click(object sender, RoutedEventArgs e)
-    {
-        App.Quit();
-    }
-
-    private void Cut_Click(object sender, RoutedEventArgs e)
-    {
-        if (GetFocusedElement(this) is TextBox box)
-        {
-            box.CutSelectionToClipboard();
-        }
-    }
-
-    private void Copy_Click(object sender, RoutedEventArgs e)
-    {
-        var focused = GetFocusedElement(this);
-
-        if (focused is TextBox box)
-        {
-            box.CopySelectionToClipboard();
-        }
-        else if (focused is TextBlock block)
-        {
-            block.CopySelectionToClipboard();
-        }
-    }
-
-    private void Paste_Click(object sender, RoutedEventArgs e)
-    {
-        if (GetFocusedElement(this) is TextBox box)
-        {
-            box.PasteFromClipboard();
-        }
-    }
-
-    private void SelectAll_Click(object sender, RoutedEventArgs e)
-    {
-        var focused = GetFocusedElement(this);
-
-        if (focused is TextBox box)
-        {
-            box.SelectAll();
-        }
-        else if (focused is TextBlock block)
-        {
-            block.SelectAll();
-        }
-    }
-
-    private void Find_Click(object sender, RoutedEventArgs e)
-    {
-        _ = Present("", true);
-    }
-
-    private void FullEntry_Click(object sender, RoutedEventArgs e)
-    {
-        App.Dictionary.IsFullEntry = true;
-    }
-
-    private void TranslationOnly_Click(object sender, RoutedEventArgs e)
-    {
-        App.Dictionary.IsFullEntry = false;
-    }
-
-    private void Back_Click(object sender, RoutedEventArgs e)
+    private void GoBack()
     {
         Nav.SelectedItem = DictionaryItem;
         App.Dictionary.GoBackCommand.Execute(null);
     }
 
-    private void Forward_Click(object sender, RoutedEventArgs e)
+    private void Close_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        AppWindow.Hide();
+        args.Handled = true;
+    }
+
+    private void Quit_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        App.Quit();
+        args.Handled = true;
+    }
+
+    private void Find_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        _ = Present("", true);
+        args.Handled = true;
+    }
+
+    private void GoDictionary_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        Nav.SelectedItem = DictionaryItem;
+        args.Handled = true;
+    }
+
+    private void GoTranslate_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        Nav.SelectedItem = TranslateItem;
+        args.Handled = true;
+    }
+
+    private void Back_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        GoBack();
+        args.Handled = true;
+    }
+
+    private void Forward_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         Nav.SelectedItem = DictionaryItem;
         App.Dictionary.GoForwardCommand.Execute(null);
+        args.Handled = true;
     }
 
-    private void GoDictionary_Click(object sender, RoutedEventArgs e)
+    private void Shortcuts_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        Nav.SelectedItem = DictionaryItem;
+        _ = ShowShortcuts();
+        args.Handled = true;
     }
 
-    private void GoTranslate_Click(object sender, RoutedEventArgs e)
-    {
-        Nav.SelectedItem = TranslateItem;
-    }
-
-    private void GoSettings_Click(object sender, RoutedEventArgs e)
-    {
-        Nav.SelectedItem = Nav.SettingsItem;
-    }
-
-    private void Minimize_Click(object sender, RoutedEventArgs e)
-    {
-        (AppWindow.Presenter as OverlappedPresenter)?.Minimize();
-    }
-
-    private void Zoom_Click(object sender, RoutedEventArgs e)
-    {
-        if (AppWindow.Presenter is not OverlappedPresenter presenter)
-        {
-            return;
-        }
-
-        if (presenter.State == OverlappedPresenterState.Maximized)
-        {
-            presenter.Restore();
-        }
-        else
-        {
-            presenter.Maximize();
-        }
-    }
-
-    private async void Shortcuts_Click(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Shows the keyboard shortcut reference.
+    /// </summary>
+    /// <returns>A task that completes when the dialog is closed.</returns>
+    public async Task ShowShortcuts()
     {
         var dialog = new ContentDialog
         {
-            Title = "Keyboard Shortcuts",
+            Title = "Keyboard shortcuts",
             CloseButtonText = "Close",
+            DefaultButton = ContentDialogButton.Close,
             XamlRoot = Content.XamlRoot,
             Content = new TextBlock
             {
@@ -269,9 +196,11 @@ public sealed partial class MainWindow : Window
                 TextWrapping = TextWrapping.Wrap,
                 Text = "Ctrl+Alt+D\tLook up selection (anywhere)\nCtrl+Alt+T\tTranslate selection (anywhere)\n" +
                     "Enter\tLook up\nCtrl+Enter\tTranslate\nCtrl+L / Ctrl+F\tFocus search\n" +
-                    "Alt+Left / Alt+Right\tBack / Forward\nCtrl+,\tSettings\nCtrl+W\tClose window\nCtrl+Q\tQuit",
+                    "Alt+Left / Alt+Right\tBack / Forward\nCtrl+1 / Ctrl+2\tDictionary / Translate\n" +
+                    "Ctrl+,\tSettings\nCtrl+W\tClose window\nCtrl+Q\tQuit",
             },
         };
+
         await dialog.ShowAsync();
     }
 }

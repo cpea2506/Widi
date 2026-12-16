@@ -301,9 +301,9 @@ public static partial class Translator
 
     private static HttpClient CreateClient()
     {
-        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
         // Google throttles clients without a browser-like User-Agent more aggressively.
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+        var client = WebClient.Create(
+            TimeSpan.FromSeconds(15),
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36");
         client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
         client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en-US,en;q=0.9");

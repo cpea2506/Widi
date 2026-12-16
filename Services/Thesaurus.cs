@@ -64,10 +64,7 @@ public static class Thesaurus
 
     private static HttpClient CreateClient()
     {
-        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Widi/1.0");
-
-        return client;
+        return WebClient.Create(TimeSpan.FromSeconds(10), "Widi/1.0");
     }
 
     private static async Task<T> Safe<T>(Func<Task<T>> action)

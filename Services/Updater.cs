@@ -90,8 +90,7 @@ public static partial class Updater
 
     private static HttpClient CreateClient()
     {
-        var client = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Widi-Updater/1.0");
+        var client = WebClient.Create(TimeSpan.FromSeconds(30), "Widi-Updater/1.0");
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
 
         return client;

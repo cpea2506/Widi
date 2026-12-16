@@ -109,9 +109,6 @@ public static partial class Wiktionary
     private static HttpClient CreateClient()
     {
         // Wikimedia rejects clients without a descriptive User-Agent.
-        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("WidiDictionary/1.0 (Windows desktop dictionary app)");
-
-        return client;
+        return WebClient.Create(TimeSpan.FromSeconds(10), "WidiDictionary/1.0 (Windows desktop dictionary app)");
     }
 }

@@ -115,6 +115,11 @@ public partial class SettingsViewModel : ObservableObject
     public static bool IsUpdateSupported => !SettingsStore.IsPackaged;
 
     /// <summary>
+    /// Gets a value indicating whether the app is installed from the Microsoft Store, which also updates it.
+    /// </summary>
+    public static bool IsStoreBuild => SettingsStore.IsPackaged;
+
+    /// <summary>
     /// Gets a value indicating whether the Start with Windows option works. It needs the startup task of the package.
     /// </summary>
     public static bool IsStartupSupported => SettingsStore.IsPackaged;

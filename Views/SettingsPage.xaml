@@ -116,18 +116,23 @@
 
         <StackPanel
           Orientation="Horizontal"
-          Spacing="8"
-          Visibility="{x:Bind local:SettingsViewModel.IsUpdateSupported, Mode=OneTime}">
+          Spacing="8">
           <Button
             AutomationProperties.AutomationId="CheckForUpdates"
             Command="{x:Bind ViewModel.CheckForUpdatesCommand}"
-            Content="Check for updates" />
+            Content="Check for updates"
+            Visibility="{x:Bind local:SettingsViewModel.IsUpdateSupported, Mode=OneTime}" />
           <Button
             AutomationProperties.AutomationId="InstallUpdate"
             Command="{x:Bind ViewModel.InstallUpdateCommand}"
             Content="Open download page"
             Style="{StaticResource AccentButtonStyle}"
             Visibility="{x:Bind ViewModel.IsUpdateAvailable, Mode=OneWay}" />
+          <HyperlinkButton
+            AutomationProperties.AutomationId="StoreLink"
+            Content="View in Microsoft Store"
+            NavigateUri="https://apps.microsoft.com/detail/9ntvgtgsf2kc"
+            Visibility="{x:Bind local:SettingsViewModel.IsStoreBuild, Mode=OneTime}" />
         </StackPanel>
       </ctk:SettingsCard>
 

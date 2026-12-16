@@ -34,13 +34,18 @@
         Visibility="Collapsed" />
     </Canvas>
 
-    <TextBlock
+    <Border
       Margin="0,24,0,0"
+      Padding="16,8"
       HorizontalAlignment="Center"
       VerticalAlignment="Top"
-      FontSize="16"
-      Foreground="White"
-      IsHitTestVisible="False"
-      Text="Drag over the text you want to look up. Esc cancels." />
+      Background="#CC000000"
+      CornerRadius="{ThemeResource OverlayCornerRadius}"
+      IsHitTestVisible="False">
+      <TextBlock
+        Foreground="White"
+        Style="{StaticResource BodyTextBlockStyle}"
+        Text="Drag over the text you want to look up. Esc cancels." />
+    </Border>
   </Grid>
 </Window>

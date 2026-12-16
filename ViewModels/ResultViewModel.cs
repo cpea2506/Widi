@@ -180,6 +180,9 @@ public partial class ResultViewModel : ObservableObject
             var second = (settings.Second ?? LanguageCatalog.Get("vi")).Code;
             var result = await Translator.Run(text, first, second, cancellationToken);
 
+            // Show nothing until the definitions, examples and labels are translated too.
+            await Enrich(result, cancellationToken);
+
             if (current != version)
             {
                 return false;
@@ -187,9 +190,6 @@ public partial class ResultViewModel : ObservableObject
 
             IsFull = full;
             Result = result;
-
-            // The extras arrive later, so the answer itself is shown as early as possible.
-            _ = Enrich(result, current, cancellationToken);
 
             return true;
         }
@@ -235,20 +235,15 @@ public partial class ResultViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
     }
 
-    private async Task Enrich(LookupResult result, int request, CancellationToken cancellationToken)
+    private static async Task Enrich(LookupResult result, CancellationToken cancellationToken)
     {
         try
         {
             await Translator.Enrich(result, cancellationToken);
-
-            if (request == version && ReferenceEquals(Result, result))
-            {
-                OnPropertyChanged(string.Empty);
-            }
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            // The extras are optional. A cancelled or failed request leaves the main answer as it is.
+            // The extras are optional. A failed request leaves the main answer as it is.
         }
     }
 

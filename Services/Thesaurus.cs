@@ -54,10 +54,7 @@ public static class Thesaurus
             var url = $"https://api.datamuse.com/sug?max={MaxSuggestions}&s={Uri.EscapeDataString(prefix)}";
             using var document = await GetJson(url, cancellationToken).ConfigureAwait(false);
 
-            return document.RootElement.EnumerateArray()
-                .Select(item => item.TryGetProperty("word", out var word) ? word.GetString() ?? "" : "")
-                .Where(word => word.Length > 0)
-                .ToList();
+            return ReadWords(document);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -101,10 +98,14 @@ public static class Thesaurus
         using var document = await GetJson(
             $"https://api.datamuse.com/words?max={MaxWords}&{relation}={escaped}", cancellationToken).ConfigureAwait(false);
 
-        return document.RootElement.EnumerateArray()
+        return ReadWords(document);
+    }
+
+    private static List<string> ReadWords(JsonDocument document)
+    {
+        return [.. document.RootElement.EnumerateArray()
             .Select(item => item.TryGetProperty("word", out var word) ? word.GetString() ?? "" : "")
-            .Where(word => word.Length > 0)
-            .ToList();
+            .Where(word => word.Length > 0)];
     }
 
     private static async Task<List<ThesaurusGroup>> GetDictionary(string escaped, CancellationToken cancellationToken)
@@ -145,10 +146,9 @@ public static class Thesaurus
             }
         }
 
-        return byPartOfSpeech
+        return [.. byPartOfSpeech
             .Where(pair => pair.Value.Synonyms.Count > 0 || pair.Value.Antonyms.Count > 0)
-            .Select(pair => new ThesaurusGroup(pair.Key, Join(pair.Value.Synonyms), Join(pair.Value.Antonyms)))
-            .ToList();
+            .Select(pair => new ThesaurusGroup(pair.Key, Join(pair.Value.Synonyms), Join(pair.Value.Antonyms)))];
     }
 
     private static void Collect(JsonElement element, string name, List<string> target)

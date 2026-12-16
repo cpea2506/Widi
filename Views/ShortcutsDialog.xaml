@@ -14,7 +14,7 @@
     AutomationProperties.Name="Keyboard shortcuts"
     IsTabStop="True"
     VerticalScrollBarVisibility="Auto">
-    <StackPanel Padding="0,0,16,0" Spacing="16">
+    <StackPanel Padding="0,0,16,0">
       <ItemsControl AutomationProperties.AutomationId="ShortcutGroups" ItemsSource="{x:Bind Groups, Mode=OneTime}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="views:ShortcutGroup">

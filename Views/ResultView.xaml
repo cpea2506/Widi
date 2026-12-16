@@ -16,7 +16,7 @@
     </DataTemplate>
 
     <DataTemplate x:Key="ExampleTemplate" x:DataType="models:ExampleLine">
-      <StackPanel Margin="0,0,0,6" Spacing="1">
+      <StackPanel Margin="0,0,0,4" Spacing="2">
         <TextBlock
           IsTextSelectionEnabled="True"
           views:LookUpMenu.Enabled="True"
@@ -81,7 +81,7 @@
           Style="{StaticResource BodyTextBlockStyle}"
           Text="{x:Bind Gloss, Mode=OneTime}" />
         <TextBlock
-          Margin="20,0,0,4"
+          Margin="16,0,0,4"
           FontStyle="Italic"
           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
           IsTextSelectionEnabled="True"

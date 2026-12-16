@@ -35,7 +35,7 @@
 
 ### Look up from any app
 
-- **Quick Look popup** that opens at the bottom right of the selected text. It closes with `Esc` or a click outside.
+- **Lookup popup** that opens at the bottom right of the selected text. It closes with `Esc` or a click outside.
 - **Global shortcuts:** `Ctrl+Alt+D` looks up the selection, `Ctrl+Alt+T` translates it and `Ctrl+Alt+S` starts a screenshot lookup. All three can be changed in Settings.
 - **`Ctrl+Alt+click`** looks up the word under the pointer while you still hold the keys.
 - **Screenshot lookup.** Drag over text anywhere on the screen, and the text is read with Windows OCR and looked up.
@@ -161,8 +161,8 @@ The screenshots show the dark theme. The app follows the Windows theme.
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img width="440" alt="The Quick Look popup at the selected word in Notepad" src="https://github.com/user-attachments/assets/100107cb-b413-4652-b4b7-3cac92c53567" /><br />
-      <sub><b>Quick Look popup</b> at the selected word in Notepad</sub>
+      <img width="440" alt="The lookup popup at the selected word in Notepad" src="https://github.com/user-attachments/assets/100107cb-b413-4652-b4b7-3cac92c53567" /><br />
+      <sub><b>Lookup popup</b> at the selected word in Notepad</sub>
     </td>
     <td align="center" width="50%">
       <img width="440" alt="The Settings page" src="https://github.com/user-attachments/assets/bfee60c6-cbf9-4f6e-a5ad-d57aa8392208" /><br />

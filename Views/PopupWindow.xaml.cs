@@ -11,7 +11,7 @@ using Windows.Graphics;
 namespace Widi.Views;
 
 /// <summary>
-/// Small borderless card shown near the pointer for lookups. It closes on Esc or on a click outside.
+/// Small borderless window shown near the pointer for lookups. It closes on Esc or on a click outside.
 /// </summary>
 public sealed partial class PopupWindow : Window
 {
@@ -173,7 +173,7 @@ public sealed partial class PopupWindow : Window
     /// <summary>
     /// The popup often fails to take the foreground from the app the user was reading, so it never gets a Deactivated
     /// event. While it is visible, poll the global button and Esc state and dismiss on a click outside or on Esc,
-    /// like Quick Look on macOS.
+    /// the standard Windows flyout behavior.
     /// </summary>
     private void StartDismissWatch()
     {

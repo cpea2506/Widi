@@ -77,7 +77,7 @@ public sealed partial class ScreenshotWindow : Window
         Activate();
         NativeMethods.ForceForeground(hwnd);
 
-        // The overlay often has no keyboard focus, so Esc is polled like in the Quick Look popup.
+        // The overlay often has no keyboard focus, so Esc is polled like in the lookup popup.
         var escapeWasDown = true;
         var timer = DispatcherQueue.CreateTimer();
 

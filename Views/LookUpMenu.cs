@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 namespace Widi.Views;
 
 /// <summary>
-/// Adds a macOS style "Look Up" command to the selection and context flyouts of text controls.
+/// Adds a "Look up" command to the selection and context flyouts of text controls.
 /// </summary>
 public static class LookUpMenu
 {

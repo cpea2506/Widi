@@ -6,7 +6,7 @@
   xmlns:views="using:Widi.Views"
   NavigationCacheMode="Required">
 
-  <Grid Padding="24,8,24,24" RowSpacing="12">
+  <Grid MaxWidth="1000" Margin="36,8,36,36" RowSpacing="12">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
@@ -33,7 +33,7 @@
         AutomationProperties.Name="Swap languages"
         Command="{x:Bind ViewModel.SwapCommand}"
         ToolTipService.ToolTip="Swap languages">
-        <FontIcon FontSize="14" Glyph="&#xE8AB;" />
+        <FontIcon Glyph="&#xE8AB;" />
       </Button>
 
       <ComboBox
@@ -56,7 +56,7 @@
         AcceptsReturn="True"
         AutomationProperties.AutomationId="TranslateInput"
         AutomationProperties.Name="Text to translate"
-        FontSize="18"
+        FontSize="{StaticResource BodyLargeTextBlockFontSize}"
         MaxLength="5000"
         PlaceholderText="Enter text"
         Text="{x:Bind ViewModel.Input, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -74,9 +74,9 @@
             <StackPanel Spacing="8">
               <TextBlock
                 AutomationProperties.AutomationId="TranslateOutput"
-                FontSize="18"
                 IsTextSelectionEnabled="True"
                 views:LookUpMenu.Enabled="True"
+                Style="{StaticResource BodyLargeTextBlockStyle}"
                 Text="{x:Bind ViewModel.Output, Mode=OneWay}"
                 TextWrapping="Wrap" />
               <TextBlock
@@ -105,23 +105,33 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
-      <StackPanel Orientation="Horizontal" Spacing="12">
+      <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
         <Button
           AutomationProperties.AutomationId="ClearInput"
           Command="{x:Bind ViewModel.ClearCommand}"
           Content="Clear" />
         <TextBlock
+          Grid.Column="1"
           VerticalAlignment="Center"
           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
           Style="{StaticResource CaptionTextBlockStyle}"
           Text="{x:Bind ViewModel.Counter, Mode=OneWay}" />
         <TextBlock
+          Grid.Column="2"
           VerticalAlignment="Center"
           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
           Style="{StaticResource CaptionTextBlockStyle}"
           Text="{x:Bind ViewModel.DetectedLabel, Mode=OneWay}"
+          TextTrimming="CharacterEllipsis"
+          TextWrapping="NoWrap"
           Visibility="{x:Bind ViewModel.HasDetected, Mode=OneWay}" />
-      </StackPanel>
+      </Grid>
 
       <StackPanel
         Grid.Column="1"
@@ -136,6 +146,7 @@
           Foreground="{ThemeResource SystemFillColorCriticalBrush}"
           Text="{x:Bind ViewModel.Error, Mode=OneWay}"
           TextTrimming="CharacterEllipsis"
+          ToolTipService.ToolTip="{x:Bind ViewModel.Error, Mode=OneWay}"
           Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}" />
       </StackPanel>
     </Grid>

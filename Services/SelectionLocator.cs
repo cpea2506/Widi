@@ -63,7 +63,16 @@ public static class SelectionLocator
 
         var timeout = isChromium ? ChromiumTimeoutMilliseconds : TimeoutMilliseconds;
 
-        var located = await Task.WhenAny(task, Task.Delay(timeout)) == task ? await task : null;
+        LocatedSelection? located;
+        try
+        {
+            located = await task.WaitAsync(TimeSpan.FromMilliseconds(timeout));
+        }
+        catch (TimeoutException)
+        {
+            located = null;
+        }
+
         if (located is null)
         {
             Logger.Write("Selection rectangle: no step produced a result in time.");

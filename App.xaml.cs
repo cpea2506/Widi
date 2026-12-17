@@ -223,7 +223,7 @@ public partial class App : Application
             }
 
             var settings = SettingsViewModel.Instance;
-            var text = await ScreenTextReader.Read(shot, picked, [settings.First.Code, settings.Second.Code]);
+            var text = await ScreenTextReader.Read(shot, picked, (string[])[settings.First.Code, settings.Second.Code]);
 
             Logger.Write($"Screenshot OCR read {text.Length} chars");
 

@@ -185,7 +185,12 @@ public sealed class LookupResult
     /// <summary>
     /// Gets the display text such as "English → Vietnamese".
     /// </summary>
-    public string LanguagePair => $"{LanguageCatalog.Get(SourceCode).Name} → {LanguageCatalog.Get(TargetCode).Name}";
+    public string LanguagePair => $"{GetLanguageName(SourceCode)} → {GetLanguageName(TargetCode)}";
+
+    private static string GetLanguageName(string code)
+    {
+        return LanguageCatalog.Get(code)?.Name ?? code;
+    }
 
     /// <summary>
     /// Gets a value indicating whether a transliteration exists.

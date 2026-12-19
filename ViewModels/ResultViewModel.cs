@@ -176,8 +176,8 @@ public sealed partial class ResultViewModel : ObservableObject
         try
         {
             var settings = SettingsViewModel.Instance;
-            var first = (settings.First ?? LanguageCatalog.Get("en")).Code;
-            var second = (settings.Second ?? LanguageCatalog.Get("vi")).Code;
+            var first = settings.First?.Code ?? "en";
+            var second = settings.Second?.Code ?? "vi";
             var result = await Translator.Run(text, first, second, cancellationToken);
 
             // Show nothing until the definitions, examples and labels are translated too.

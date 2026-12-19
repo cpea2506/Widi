@@ -116,7 +116,7 @@ public sealed partial class TranslateViewModel : ObservableObject
     /// <summary>
     /// Gets the text that names the detected language.
     /// </summary>
-    public string DetectedLabel => Detected.Length > 0 ? $"Detected: {LanguageCatalog.Get(Detected).Name}" : "";
+    public string DetectedLabel => Detected.Length > 0 ? $"Detected: {LanguageCatalog.Get(Detected)?.Name ?? Detected}" : "";
 
     /// <summary>
     /// Gets a value indicating whether the last translation failed.

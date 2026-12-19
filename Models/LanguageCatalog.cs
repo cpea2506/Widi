@@ -47,13 +47,14 @@ public static class LanguageCatalog
         .OrderBy(language => language.Name)];
 
     /// <summary>
-    /// Finds a language by code, falling back to English.
+    /// Finds a language by code, accepting legacy codes and regional variants.
     /// </summary>
     /// <param name="code">The language code.</param>
-    /// <returns>The matching language, or English when the code is unknown.</returns>
-    public static Language Get(string code)
+    /// <returns>The matching language, or null when the code is unknown.</returns>
+    public static Language? Get(string code)
     {
-        return All.FirstOrDefault(language => language.Code == code) ?? All.First(language => language.Code == "en");
+        return All.FirstOrDefault(language => language.Code == code)
+            ?? All.FirstOrDefault(language => AreSame(language.Code, code));
     }
 
     /// <summary>

@@ -24,8 +24,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private SettingsViewModel()
     {
-        First = LanguageCatalog.Get(Read("First", "en"));
-        Second = LanguageCatalog.Get(Read("Second", "vi"));
+        First = LanguageCatalog.Get(Read("First", "en")) ?? LanguageCatalog.Get("en")!;
+        Second = LanguageCatalog.Get(Read("Second", "vi")) ?? LanguageCatalog.Get("vi")!;
         MouseLookupEnabled = Read("MouseLookup", "1") == "1";
         AutoUpdate = Read("AutoUpdate", "1") == "1";
         LookupHotkey = Hotkey.Parse(Read(nameof(LookupHotkey), ""), DefaultLookup);

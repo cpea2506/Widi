@@ -236,7 +236,11 @@ public partial class App : Application
             return null;
         }
 
-        return (text.Trim(), captured.Bounds ?? new RectInt32(point.X, point.Y, 0, 0));
+        // A whole page can be selected, and the services accept only a short text.
+        text = text.Trim();
+        text = text.Length > TranslateViewModel.MaxLength ? text[..TranslateViewModel.MaxLength] : text;
+
+        return (text, captured.Bounds ?? new RectInt32(point.X, point.Y, 0, 0));
     }
     private void ApplyHotkeys()
     {

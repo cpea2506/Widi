@@ -1,6 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
+using Widi.ViewModels;
+
 namespace Widi.Views;
 
 /// <summary>
@@ -106,9 +108,9 @@ public sealed partial class ShortcutsDialog : ContentDialog
     [
         new("Global",
         [
-            new("Look up the selection in any app", "Ctrl+Alt+D"),
-            new("Translate the selection in any app", "Ctrl+Alt+T"),
-            new("Look up text from a screen region", "Ctrl+Alt+S"),
+            new("Look up the selection in any app", GetChord(SettingsViewModel.Instance.LookupHotkeyText)),
+            new("Translate the selection in any app", GetChord(SettingsViewModel.Instance.TranslateHotkeyText)),
+            new("Look up text from a screen region", GetChord(SettingsViewModel.Instance.ScreenshotHotkeyText)),
             new("Look up the word under the pointer", "Ctrl+Alt+click"),
         ]),
         new("Search",
@@ -132,4 +134,9 @@ public sealed partial class ShortcutsDialog : ContentDialog
             new("Close the popup", "Esc"),
         ]),
     ];
+
+    private static string GetChord(string hotkeyText)
+    {
+        return hotkeyText.Replace(" + ", "+");
+    }
 }

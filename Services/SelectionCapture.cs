@@ -22,6 +22,9 @@ public static class SelectionCapture
     private const int VkT = 0x54;
     private const ushort VkUnassigned = 0xE8;
 
+    // Ctrl+C interrupts the running program in a console, so nothing is copied there.
+    private static readonly string[] ConsoleWindowClasses = ["ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS"];
+
     /// <summary>
     /// Copies the selection, then restores the previous clipboard text.
     /// </summary>
@@ -29,6 +32,12 @@ public static class SelectionCapture
     /// <returns>The selected text (null when nothing was copied) and the selection rectangle if known.</returns>
     public static async Task<CapturedSelection> Capture(bool selectWordUnderCursor = false)
     {
+        if (ConsoleWindowClasses.Contains(NativeMethods.GetWindowClass(NativeMethods.GetForegroundWindow())))
+        {
+            Logger.Write("Capture skipped: Ctrl+C would interrupt the program in a console window.");
+            return new CapturedSelection(null, null);
+        }
+
         var locating = Task.FromResult<RectInt32?>(null);
 
         if (selectWordUnderCursor)

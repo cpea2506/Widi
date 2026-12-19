@@ -102,7 +102,7 @@ public static class SelectionLocator
 
     private static bool IsForegroundWindowOfClass(string classPrefix)
     {
-        var className = GetWindowClass(NativeMethods.GetForegroundWindow());
+        var className = NativeMethods.GetWindowClass(NativeMethods.GetForegroundWindow());
         return className.StartsWith(classPrefix, StringComparison.Ordinal);
     }
 
@@ -122,13 +122,6 @@ public static class SelectionLocator
         }
     }
 
-    private static string GetWindowClass(nint hwnd)
-    {
-        Span<char> name = stackalloc char[128];
-        var length = NativeMethods.GetClassName(hwnd, name);
-
-        return new string(name[..length]);
-    }
 
     // Trimming removes the unused-looking placeholder members of the COM interfaces, which shifts the vtable slots.
     [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(IUIAutomation))]

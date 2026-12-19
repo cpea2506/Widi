@@ -140,6 +140,14 @@ internal static partial class NativeMethods
         }
     }
 
+    public static string GetWindowClass(nint hwnd)
+    {
+        Span<char> name = stackalloc char[128];
+        var length = GetClassName(hwnd, name);
+
+        return new string(name[..length]);
+    }
+
     [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
     public static partial nint FindWindowEx(nint parent, nint childAfter, string className, string? title);
 

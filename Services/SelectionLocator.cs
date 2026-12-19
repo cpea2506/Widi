@@ -51,16 +51,17 @@ public static class SelectionLocator
     public static async Task<RectInt32?> Locate(PointInt32? clickPoint = null)
     {
         var isBrowser = IsForegroundWindowOfClass(ChromiumWindowClass) || IsForegroundWindowOfClass(FirefoxWindowClass);
+        var foreground = NativeMethods.GetForegroundWindow();
 
-        if (UnreliableEditors.Contains(GetForegroundProcessName()))
+        // UI Automation calls and the process lookup cross process boundaries, so a hung app must not block the lookup.
+        var task = Task.Run<LocatedSelection?>(async () =>
         {
-            Logger.Write("Selection rectangle: skipped because the editor does not expose the real selection.");
-            return null;
-        }
+            if (UnreliableEditors.Contains(GetProcessName(foreground)))
+            {
+                Logger.Write("Selection rectangle: skipped because the editor does not expose the real selection.");
+                return null;
+            }
 
-        // UI Automation calls cross process boundaries, so a hung app must not block the lookup.
-        var task = Task.Run(async () =>
-        {
             var found = FindBounds(clickPoint);
 
             foreach (var delay in ChromiumRetryDelays)
@@ -91,7 +92,7 @@ public static class SelectionLocator
 
         if (located is null)
         {
-            Logger.Write("Selection rectangle: no step produced a result in time.");
+            Logger.Write("Selection rectangle: not found.");
             return null;
         }
 
@@ -106,9 +107,9 @@ public static class SelectionLocator
         return className.StartsWith(classPrefix, StringComparison.Ordinal);
     }
 
-    private static string GetForegroundProcessName()
+    private static string GetProcessName(nint hwnd)
     {
-        _ = NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out var processId);
+        _ = NativeMethods.GetWindowThreadProcessId(hwnd, out var processId);
 
         try
         {

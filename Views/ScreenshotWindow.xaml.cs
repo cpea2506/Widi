@@ -20,7 +20,8 @@ public sealed partial class ScreenshotWindow : Window
     private const double MinSelectionDip = 6;
 
     private Screenshot? shot;
-    private readonly TaskCompletionSource<RectInt32?> completion = new();
+    private readonly TaskCompletionSource<RectInt32?> completion =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private bool isDragging;
     private Point start;
@@ -69,43 +70,47 @@ public sealed partial class ScreenshotWindow : Window
             await stream.WriteAsync(frozen.Pixels);
         }
 
-        Picture.Source = bitmap;
-        Picture.Width = bounds.Width / scale;
-        Picture.Height = bounds.Height / scale;
+        // The bitmap holds its own copy, and the window object outlives Close, so release the pixels now.
+        shot = null;
 
-        UpdateShade(new Rect(0, 0, 0, 0));
-        AppWindow.Show();
-        Activate();
-        NativeMethods.ForceForeground(hwnd);
-
-        // The overlay often has no keyboard focus, so Esc is polled like in the lookup popup.
-        var escapeWasDown = true;
         var timer = DispatcherQueue.CreateTimer();
 
-        timer.Interval = TimeSpan.FromMilliseconds(30);
-        timer.Tick += (_, _) =>
+        try
         {
-            var escapeIsDown = (NativeMethods.GetAsyncKeyState(NativeMethods.VK_ESCAPE) & 0x8000) != 0;
+            Picture.Source = bitmap;
+            Picture.Width = bounds.Width / scale;
+            Picture.Height = bounds.Height / scale;
 
-            if (escapeIsDown && !escapeWasDown)
+            UpdateShade(new Rect(0, 0, 0, 0));
+            AppWindow.Show();
+            Activate();
+            NativeMethods.ForceForeground(hwnd);
+
+            // The overlay often has no keyboard focus, so Esc is polled like in the lookup popup.
+            var escapeWasDown = true;
+
+            timer.Interval = TimeSpan.FromMilliseconds(30);
+            timer.Tick += (_, _) =>
             {
-                completion.TrySetResult(null);
-            }
+                var escapeIsDown = (NativeMethods.GetAsyncKeyState(NativeMethods.VK_ESCAPE) & 0x8000) != 0;
 
-            escapeWasDown = escapeIsDown;
-        };
-        timer.Start();
+                if (escapeIsDown && !escapeWasDown)
+                {
+                    completion.TrySetResult(null);
+                }
 
-        var result = await completion.Task;
+                escapeWasDown = escapeIsDown;
+            };
+            timer.Start();
 
-        timer.Stop();
-
-        // The window object outlives Close, so release the large buffers explicitly.
-        Picture.Source = null;
-        shot = null;
-        Close();
-
-        return result;
+            return await completion.Task;
+        }
+        finally
+        {
+            timer.Stop();
+            Picture.Source = null;
+            Close();
+        }
     }
 
     private void UpdateShade(Rect area)

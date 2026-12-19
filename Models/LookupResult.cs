@@ -183,6 +183,11 @@ public sealed class LookupResult
     public bool IsEnriched { get; set; }
 
     /// <summary>
+    /// Gets or sets the running request for the extras, which every lookup of this result shares.
+    /// </summary>
+    public Task? Enrichment { get; set; }
+
+    /// <summary>
     /// Gets the display text such as "English → Vietnamese".
     /// </summary>
     public string LanguagePair => $"{GetLanguageName(SourceCode)} → {GetLanguageName(TargetCode)}";

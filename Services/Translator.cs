@@ -71,50 +71,27 @@ public static partial class Translator
             return;
         }
 
-        result.IsEnriched = true;
+        var running = result.Enrichment ??= AddExtras(result, cancellationToken);
 
         try
         {
-            var thesaurus = IsEnglishWord(result)
-                ? Thesaurus.Get(result.Text, cancellationToken)
-                : Task.FromResult<List<ThesaurusGroup>>([]);
-            var examples = TranslateExamples(result, cancellationToken);
-            var definitions = BuildDefinitions(result, cancellationToken);
-
-            var labels = TranslateLabels(result, cancellationToken);
-
-            await Task.WhenAll(thesaurus, examples, definitions, labels);
-
-            if (labels.Result is { } titles)
-            {
-                result.ExamplesTitle = titles[0];
-                result.Thesaurus.AddRange(thesaurus.Result.Select(group => group with
-                {
-                    ThesaurusTitle = titles[1],
-                    SynonymsTitle = titles[2],
-                    AntonymsTitle = titles[3],
-                }));
-            }
-            else
-            {
-                result.Thesaurus.AddRange(thesaurus.Result);
-            }
-
-            if (definitions.Result.Count > 0)
-            {
-                result.Definitions.Clear();
-                result.Definitions.AddRange(definitions.Result);
-            }
-
-            for (var index = 0; index < examples.Result.Length; index++)
-            {
-                result.Examples[index] = result.Examples[index] with { Translation = examples.Result[index] };
-            }
+            await running.WaitAsync(cancellationToken);
         }
-        catch (OperationCanceledException)
+        catch (Exception) when (running.IsCompleted)
         {
-            // Let a later lookup of the same text try again.
-            result.IsEnriched = false;
+            // A failed or cancelled attempt is not reused, so a later lookup of the same text tries again.
+            if (ReferenceEquals(result.Enrichment, running))
+            {
+                result.Enrichment = null;
+            }
+
+            if (running.IsCanceled && !cancellationToken.IsCancellationRequested)
+            {
+                // The lookup that started the requests was replaced, so this one starts them again.
+                await Enrich(result, cancellationToken);
+                return;
+            }
+
             throw;
         }
     }
@@ -141,6 +118,47 @@ public static partial class Translator
         }
 
         return result;
+    }
+
+    private static async Task AddExtras(LookupResult result, CancellationToken cancellationToken)
+    {
+        var thesaurus = IsEnglishWord(result)
+            ? Thesaurus.Get(result.Text, cancellationToken)
+            : Task.FromResult<List<ThesaurusGroup>>([]);
+        var examples = TranslateExamples(result, cancellationToken);
+        var definitions = BuildDefinitions(result, cancellationToken);
+
+        var labels = TranslateLabels(result, cancellationToken);
+
+        await Task.WhenAll(thesaurus, examples, definitions, labels);
+
+        if (labels.Result is { } titles)
+        {
+            result.ExamplesTitle = titles[0];
+            result.Thesaurus.AddRange(thesaurus.Result.Select(group => group with
+            {
+                ThesaurusTitle = titles[1],
+                SynonymsTitle = titles[2],
+                AntonymsTitle = titles[3],
+            }));
+        }
+        else
+        {
+            result.Thesaurus.AddRange(thesaurus.Result);
+        }
+
+        if (definitions.Result.Count > 0)
+        {
+            result.Definitions.Clear();
+            result.Definitions.AddRange(definitions.Result);
+        }
+
+        for (var index = 0; index < examples.Result.Length; index++)
+        {
+            result.Examples[index] = result.Examples[index] with { Translation = examples.Result[index] };
+        }
+
+        result.IsEnriched = true;
     }
 
     private static bool IsEnglishWord(LookupResult result)

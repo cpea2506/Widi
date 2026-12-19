@@ -59,7 +59,7 @@
 
 - **Lookup popup** that opens at the bottom right of the selected text. It closes with `Esc` or a click outside.
 - **Global shortcuts:** `Ctrl+Alt+D` looks up the selection, `Ctrl+Alt+T` translates it and `Ctrl+Alt+S` starts a screenshot lookup. All three can be changed in Settings.
-- **`Ctrl+Alt+click`** looks up the word under the pointer while you still hold the keys.
+- **`Ctrl+Alt+click`** looks up the word under the pointer while you still hold the keys. It is off by default; turn it on in Settings.
 - **Screenshot lookup.** Drag over text anywhere on the screen, and the text is read with Windows OCR and looked up.
 - **Tray icon** with a menu: Look up selection, Translate selection, Open Widi and Quit.
 

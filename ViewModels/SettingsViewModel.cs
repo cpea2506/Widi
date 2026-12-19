@@ -26,7 +26,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         First = LanguageCatalog.Get(Read("First", "en")) ?? LanguageCatalog.Get("en")!;
         Second = LanguageCatalog.Get(Read("Second", "vi")) ?? LanguageCatalog.Get("vi")!;
-        MouseLookupEnabled = Read("MouseLookup", "1") == "1";
+        MouseLookupEnabled = Read("MouseLookup", "0") == "1";
         AutoUpdate = Read("AutoUpdate", "1") == "1";
         LookupHotkey = Hotkey.Parse(Read(nameof(LookupHotkey), ""), DefaultLookup);
         TranslateHotkey = Hotkey.Parse(Read(nameof(TranslateHotkey), ""), DefaultTranslate);
@@ -200,7 +200,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// Gets or sets a value indicating whether Ctrl+Alt+click looks up the word under the pointer.
     /// </summary>
     [ObservableProperty]
-    public partial bool MouseLookupEnabled { get; set; } = true;
+    public partial bool MouseLookupEnabled { get; set; }
 
     /// <summary>
     /// Gets or sets the explanation shown when the startup setting is locked.

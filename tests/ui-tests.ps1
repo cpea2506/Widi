@@ -137,8 +137,7 @@ try {
         Invoke-Ui @('send-keys', 'escape', '--via', 'send-input') -Window $hwnd
     }
     Test-UI 'Settings: mouse lookup toggle' {
-        Invoke-Ui @('wait-for', 'MouseLookupToggle', '--value', 'On', '-t', '3000') -Window $hwnd
-        Invoke-Ui @('invoke', 'MouseLookupToggle') -Window $hwnd
+        # It is off by default. The Ctrl+Alt+click popup test below needs it on, so the test leaves it on.
         Invoke-Ui @('wait-for', 'MouseLookupToggle', '--value', 'Off', '-t', '3000') -Window $hwnd
         Invoke-Ui @('invoke', 'MouseLookupToggle') -Window $hwnd
         Invoke-Ui @('wait-for', 'MouseLookupToggle', '--value', 'On', '-t', '3000') -Window $hwnd

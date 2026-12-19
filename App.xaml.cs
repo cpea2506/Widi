@@ -141,11 +141,13 @@ public partial class App : Application
     private static void LogUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
     {
         Logger.Write($"Unhandled exception: {e.Exception}");
+        Logger.Close();
     }
 
     private static void LogDomainException(object sender, System.UnhandledExceptionEventArgs e)
     {
         Logger.Write($"Unhandled domain exception (terminating={e.IsTerminating}): {e.ExceptionObject}");
+        Logger.Close();
     }
 
     private static void LogUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
@@ -330,5 +332,6 @@ public partial class App : Application
         trayMenu?.Close();
         Main.Close();
         Exit();
+        Logger.Close();
     }
 }

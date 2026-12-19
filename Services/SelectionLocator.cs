@@ -21,16 +21,18 @@ public static class SelectionLocator
     private const int ChromiumTimeoutMilliseconds = 3000;
     private const int MaxDistanceFromClick = 200;
     private const int MaxAncestorDepth = 8;
-    private const int MaxFocusDepth = 16;
+    private const int MaxTreeDepth = 16;
     private const int MaxTextDepth = 32;
-    private const uint GetObjectMessage = 0x003D;
-    private const int ClientObjectIdSigned = -4;
-    private const uint AbortIfHung = 2;
-    private const int WarmUpIntervalSeconds = 2;
-    private const int MaxSearchDepth = 12;
     private const int MaxSearchedObjects = 1500;
+    private const uint GetObjectMessage = 0x003D;
     private const uint ClientObjectId = 0xFFFFFFFC;
+    private const uint AbortIfHung = 2;
+    private const int WakeUpTimeoutMilliseconds = 300;
+    private const int WarmUpIntervalSeconds = 2;
     private const int ScreenRelative = 0;
+    private const string ChromiumWindowClass = "Chrome_WidgetWin";
+    private const string ChromiumRenderWindowClass = "Chrome_RenderWidgetHostHWND";
+    private const string FirefoxWindowClass = "MozillaWindowClass";
 
     // The IAccessible2 interface id doubles as the service id that is asked for it.
     private static readonly Guid Accessible2Id = new("E89F726E-C4F4-4c19-BB19-B647D7FA8478");
@@ -48,7 +50,7 @@ public static class SelectionLocator
     /// <returns>The rectangle in physical pixels, or null when the app does not expose a usable one.</returns>
     public static async Task<RectInt32?> Locate(PointInt32? clickPoint = null)
     {
-        var isBrowser = IsChromiumWindow() || IsFirefoxWindow();
+        var isBrowser = IsForegroundWindowOfClass(ChromiumWindowClass) || IsForegroundWindowOfClass(FirefoxWindowClass);
 
         if (UnreliableEditors.Contains(GetForegroundProcessName()))
         {
@@ -98,16 +100,10 @@ public static class SelectionLocator
         return located.Bounds;
     }
 
-    private static bool IsChromiumWindow()
+    private static bool IsForegroundWindowOfClass(string classPrefix)
     {
         var className = GetWindowClass(NativeMethods.GetForegroundWindow());
-        return className.StartsWith("Chrome_WidgetWin", StringComparison.Ordinal);
-    }
-
-    private static bool IsFirefoxWindow()
-    {
-        var className = GetWindowClass(NativeMethods.GetForegroundWindow());
-        return className.StartsWith("MozillaWindowClass", StringComparison.Ordinal);
+        return className.StartsWith(classPrefix, StringComparison.Ordinal);
     }
 
     private static string GetForegroundProcessName()
@@ -143,8 +139,8 @@ public static class SelectionLocator
     [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(IUIAutomationTextRangeArray))]
     [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(IUIAutomationTextRange))]
     [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(IAccessible))]
-    [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(IAccessibleNavigation))]
-    [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(IServiceProvider))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(IVtableAccessible))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(IAccessibleServiceProvider))]
     [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(IAccessibleHypertext))]
     private static LocatedSelection? FindBounds(PointInt32? clickPoint)
     {
@@ -195,34 +191,34 @@ public static class SelectionLocator
     }
 
     /// <summary>
-    /// Asking the render window for its accessible object makes Chromium based apps and Firefox build the tree.
-    /// It only reads state and changes no setting.
+    /// Asks the foreground browser for its accessible object so that it builds its accessibility tree.
     /// </summary>
     private static void WakeUpBrowserAccessibility()
     {
         var foreground = NativeMethods.GetForegroundWindow();
 
-        if (IsFirefoxWindow())
+        if (IsForegroundWindowOfClass(FirefoxWindowClass))
         {
-            // Firefox builds its accessibility tree when the window itself is asked for its accessible object.
-            NativeMethods.SendMessageTimeout(
-                foreground, GetObjectMessage, 0, ClientObjectIdSigned, AbortIfHung, 300, out _);
-            return;
+            // Firefox builds the tree when the window itself is asked.
+            WakeUpAccessibility(foreground);
         }
-
-        if (!IsChromiumWindow())
+        else if (IsForegroundWindowOfClass(ChromiumWindowClass))
         {
-            return;
-        }
+            var render = NativeMethods.FindWindowEx(foreground, 0, ChromiumRenderWindowClass, null);
 
-        var render = NativeMethods.FindWindowEx(foreground, 0, "Chrome_RenderWidgetHostHWND", null);
-
-        if (render != 0)
-        {
-            NativeMethods.SendMessageTimeout(render, GetObjectMessage, 0, ClientObjectIdSigned, AbortIfHung, 300, out _);
+            if (render != 0)
+            {
+                WakeUpAccessibility(render);
+            }
         }
     }
 
+    private static void WakeUpAccessibility(nint hwnd)
+    {
+        // The object id is sent as the signed value -4.
+        NativeMethods.SendMessageTimeout(
+            hwnd, GetObjectMessage, 0, unchecked((int)ClientObjectId), AbortIfHung, WakeUpTimeoutMilliseconds, out _);
+    }
     private static T? GetPattern<T>(IUIAutomationElement? element, int patternId)
         where T : class
     {
@@ -240,7 +236,8 @@ public static class SelectionLocator
     /// The focused element is sometimes a child of the control that owns the text, so the element and its ancestors
     /// are searched for a text pattern that has a selection.
     /// </summary>
-    private static IUIAutomationTextPattern? FindSelectionPattern(IUIAutomation automation, IUIAutomationElement? focused)
+    private static IUIAutomationTextPattern? FindSelectionPattern(
+        IUIAutomation automation, IUIAutomationElement? focused)
     {
         if (focused is null)
         {
@@ -316,7 +313,7 @@ public static class SelectionLocator
     private static RectInt32? FromAccessibleCaret()
     {
         // Chromium based apps report the position of a hidden text box, which does not follow the caret.
-        if (IsChromiumWindow())
+        if (IsForegroundWindowOfClass(ChromiumWindowClass))
         {
             return null;
         }
@@ -342,10 +339,9 @@ public static class SelectionLocator
     }
 
     /// <summary>
-    /// Firefox starts its accessibility engine only when a tool asks for it, and it does not report a selection that
-    /// was made before. So Firefox windows are asked once, in the background, long before a lookup needs them.
+    /// Starts a background task that makes apps with an on demand accessibility engine ready for lookups.
     /// </summary>
-    public static void StartFirefoxWarmUp()
+    public static void StartAccessibilityWarmUp()
     {
         _ = Task.Run(async () =>
         {
@@ -356,21 +352,21 @@ public static class SelectionLocator
             {
                 try
                 {
-                    WarmUpFirefoxWindows(warmed);
+                    WarmUpAccessibilityWindows(warmed);
                 }
                 catch (Exception exception)
                 {
-                    Logger.Write($"Firefox accessibility warm-up failed: {exception.Message}");
+                    Logger.Write($"Accessibility warm-up failed: {exception.Message}");
                 }
             }
             while (await timer.WaitForNextTickAsync());
         });
     }
 
-    private static void WarmUpFirefoxWindows(HashSet<nint> warmed)
+    private static void WarmUpAccessibilityWindows(HashSet<nint> warmed)
     {
         var current = new HashSet<nint>();
-        var hwnd = NativeMethods.FindWindowEx(0, 0, "MozillaWindowClass", null);
+        var hwnd = NativeMethods.FindWindowEx(0, 0, FirefoxWindowClass, null);
 
         while (hwnd != 0)
         {
@@ -379,62 +375,48 @@ public static class SelectionLocator
             if (!warmed.Contains(hwnd) && WarmUpWindow(hwnd))
             {
                 warmed.Add(hwnd);
-                Logger.Write("Firefox accessibility warmed up.");
+                Logger.Write("Accessibility warmed up.");
             }
 
-            hwnd = NativeMethods.FindWindowEx(0, hwnd, "MozillaWindowClass", null);
+            hwnd = NativeMethods.FindWindowEx(0, hwnd, FirefoxWindowClass, null);
         }
 
-        // A restarted Firefox has new windows, so closed ones are forgotten.
+        // Closed windows are forgotten, so a restarted app is warmed again.
         warmed.IntersectWith(current);
     }
 
     private static bool WarmUpWindow(nint hwnd)
     {
-        NativeMethods.SendMessageTimeout(hwnd, GetObjectMessage, 0, ClientObjectIdSigned, AbortIfHung, 300, out _);
+        WakeUpAccessibility(hwnd);
 
-        var accessibleId = typeof(IAccessible).GUID;
-
-        if (AccessibleObjectFromWindow(hwnd, ClientObjectId, ref accessibleId, out var root) != 0
-            || root is not IAccessibleNavigation window)
+        if (GetWindowAccessible(hwnd) is not { } window)
         {
             return false;
         }
 
-        // Walking the tree makes Firefox build and track its documents.
+        // Firefox starts its accessibility engine on the first request and never reports a selection made before.
+        // Walking the tree makes it build and track its documents.
         var budget = MaxSearchedObjects;
-        _ = FindDocumentSelection(window, 0, ref budget);
+        _ = FindDocumentSelectionBounds(window, 0, ref budget);
 
         return budget < MaxSearchedObjects - 1;
     }
-    /// <summary>
-    /// Firefox exposes no usable selection through UI Automation, but its IAccessible2 text interface has one. The
-    /// focused accessible object and its ancestors are searched first, because web content selections live on the
-    /// document node. Firefox only tracks the focus after it was asked for its accessible objects, so right after a
-    /// start the focus is stale. The documents of the window are searched then.
-    /// </summary>
+
     private static RectInt32? FromAccessibleText()
     {
-        if (!IsFirefoxWindow())
-        {
-            return null;
-        }
-
-        var accessibleId = typeof(IAccessible).GUID;
-
-        if (AccessibleObjectFromWindow(NativeMethods.GetForegroundWindow(), ClientObjectId, ref accessibleId, out var root) != 0
-            || root is not IAccessibleNavigation window)
+        if (!IsForegroundWindowOfClass(FirefoxWindowClass)
+            || GetWindowAccessible(NativeMethods.GetForegroundWindow()) is not { } window)
         {
             return null;
         }
 
         var current = window;
 
-        // Descend to the deepest focused object. A child id (a number) means the object itself is focused.
-        for (var depth = 0; depth < MaxFocusDepth; depth++)
+        // A child id (a number) instead of an object means that the object itself is focused.
+        for (var depth = 0; depth < MaxTreeDepth; depth++)
         {
             if (current.get_accFocus(out var focus) != 0
-                || focus is not IAccessibleNavigation child
+                || focus is not IVtableAccessible child
                 || ReferenceEquals(child, current))
             {
                 break;
@@ -443,32 +425,40 @@ public static class SelectionLocator
             current = child;
         }
 
-        IAccessibleNavigation? candidate = current;
+        // Web content selections live on the document node, which is an ancestor of the focused object.
+        IVtableAccessible? candidate = current;
 
         for (var depth = 0; depth <= MaxAncestorDepth && candidate is not null; depth++)
         {
-            if (GetAccessibleText(candidate) is { } text && LastSelectedCharacter(text) is { } bounds)
+            if (GetTextInterface(candidate) is { } text && GetLastCharacterBounds(text) is { } bounds)
             {
                 return bounds;
             }
 
-            candidate = candidate.get_accParent(out var parent) == 0 ? parent as IAccessibleNavigation : null;
+            candidate = candidate.get_accParent(out var parent) == 0 ? parent as IVtableAccessible : null;
         }
 
+        // Right after the start Firefox reports a stale focus, so the documents are searched instead.
         var budget = MaxSearchedObjects;
 
-        return FindDocumentSelection(window, 0, ref budget);
+        return FindDocumentSelectionBounds(window, 0, ref budget);
     }
 
-    /// <summary>
-    /// Searches the visible part of the accessible tree for a document that has a selection.
-    /// </summary>
-    private static RectInt32? FindDocumentSelection(IAccessibleNavigation node, int depth, ref int budget)
+    private static IVtableAccessible? GetWindowAccessible(nint hwnd)
+    {
+        var accessibleId = typeof(IAccessible).GUID;
+
+        return AccessibleObjectFromWindow(hwnd, ClientObjectId, ref accessibleId, out var accessible) == 0
+            ? accessible as IVtableAccessible
+            : null;
+    }
+
+    private static RectInt32? FindDocumentSelectionBounds(IVtableAccessible node, int depth, ref int budget)
     {
         const int documentRole = 0x0F;
         const int hiddenStates = 0x8000 | 0x10000;
 
-        if (--budget < 0 || depth > MaxSearchDepth)
+        if (--budget < 0 || depth > MaxTreeDepth)
         {
             return null;
         }
@@ -480,7 +470,7 @@ public static class SelectionLocator
 
         if (node.get_accRole(0, out var role) == 0 && role is documentRole)
         {
-            return GetAccessibleText(node) is { } text ? LastSelectedCharacter(text) : null;
+            return GetTextInterface(node) is { } text ? GetLastCharacterBounds(text) : null;
         }
 
         if (node.get_accChildCount(out var count) != 0 || count < 1)
@@ -497,8 +487,8 @@ public static class SelectionLocator
 
         for (var index = 0; index < obtained; index++)
         {
-            if (children[index] is IAccessibleNavigation child
-                && FindDocumentSelection(child, depth + 1, ref budget) is { } bounds)
+            if (children[index] is IVtableAccessible child
+                && FindDocumentSelectionBounds(child, depth + 1, ref budget) is { } bounds)
             {
                 return bounds;
             }
@@ -506,9 +496,10 @@ public static class SelectionLocator
 
         return null;
     }
-    private static IAccessibleHypertext? GetAccessibleText(object accessible)
+
+    private static IAccessibleHypertext? GetTextInterface(object accessible)
     {
-        if (accessible is not IServiceProvider provider)
+        if (accessible is not IAccessibleServiceProvider provider)
         {
             return null;
         }
@@ -521,7 +512,7 @@ public static class SelectionLocator
             : null;
     }
 
-    private static RectInt32? LastSelectedCharacter(IAccessibleHypertext text, int depth = 0)
+    private static RectInt32? GetLastCharacterBounds(IAccessibleHypertext text, int depth = 0)
     {
         if (text.get_nSelections(out var count) != 0 || count < 1
             || text.get_selection(0, out var start, out var end) != 0 || end <= start)
@@ -532,19 +523,20 @@ public static class SelectionLocator
         // The end offset is exclusive. A trailing line break has no extent, so a few earlier characters are tried.
         for (var offset = end - 1; offset >= Math.Max(start, end - 3); offset--)
         {
-            // A document or a block holds its child blocks as single placeholder characters, so the offsets do not
-            // describe a rectangle there. The block that holds the character is searched instead.
+            // A document or block holds its child blocks as single placeholder characters, so the block that holds
+            // the character is searched instead.
             if (depth < MaxTextDepth
                 && text.get_hyperlinkIndex(offset, out var index) == 0
                 && index >= 0
                 && text.get_hyperlink(index, out var link) == 0
                 && link is IAccessibleHypertext child
-                && LastSelectedCharacter(child, depth + 1) is { } nested)
+                && GetLastCharacterBounds(child, depth + 1) is { } nested)
             {
                 return nested;
             }
 
-            var result = text.get_characterExtents(offset, ScreenRelative, out var x, out var y, out var width, out var height);
+            var result = text.get_characterExtents(
+                offset, ScreenRelative, out var x, out var y, out var width, out var height);
 
             if (result == 0 && (width > 0 || height > 0))
             {
@@ -680,7 +672,7 @@ public static class SelectionLocator
 
     [DllImport("oleacc.dll")]
     private static extern int AccessibleChildren(
-        IAccessibleNavigation container,
+        IVtableAccessible container,
         int start,
         int count,
         [Out, MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.Struct)] object[] children,
@@ -845,11 +837,11 @@ public static class SelectionLocator
             out int left, out int top, out int width, out int height, [MarshalAs(UnmanagedType.Struct)] object child);
     }
 
-    // The same interface as IAccessible, but called through its vtable, because Firefox does not answer late bound calls.
+    // Firefox does not answer the late bound calls of IAccessible, so this declares it with its vtable slots.
     [ComImport]
     [Guid("618736e0-3c3d-11cf-810c-00aa00389b71")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IAccessibleNavigation
+    private interface IVtableAccessible
     {
         void GetTypeInfoCount();
 
@@ -874,10 +866,12 @@ public static class SelectionLocator
         void get_accDescription();
 
         [PreserveSig]
-        int get_accRole([MarshalAs(UnmanagedType.Struct)] object child, [MarshalAs(UnmanagedType.Struct)] out object role);
+        int get_accRole(
+            [MarshalAs(UnmanagedType.Struct)] object child, [MarshalAs(UnmanagedType.Struct)] out object role);
 
         [PreserveSig]
-        int get_accState([MarshalAs(UnmanagedType.Struct)] object child, [MarshalAs(UnmanagedType.Struct)] out object state);
+        int get_accState(
+            [MarshalAs(UnmanagedType.Struct)] object child, [MarshalAs(UnmanagedType.Struct)] out object state);
 
         void get_accHelp();
 
@@ -892,15 +886,15 @@ public static class SelectionLocator
     [ComImport]
     [Guid("6D5140C1-7436-11CE-8034-00AA006009FA")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IServiceProvider
+    private interface IAccessibleServiceProvider
     {
         [PreserveSig]
-        int QueryService(ref Guid service, ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out object result);
+        int QueryService(
+            ref Guid service, ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out object result);
     }
 
-    // IAccessible2 has no declaration because only the text interfaces are called on the object it returns.
-    // IAccessibleHypertext extends IAccessibleText, and COM interop does not inherit vtable slots, so this one interface
-    // lists the slots of both. Firefox implements both on every object that has text.
+    // COM interop does not inherit vtable slots, so this lists those of IAccessibleText and IAccessibleHypertext.
+    // Firefox implements both on every object that has text.
     [ComImport]
     [Guid("6B4F8BBF-F1F2-418A-B35E-A195BC4103B9")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -913,7 +907,8 @@ public static class SelectionLocator
         void get_caretOffset();
 
         [PreserveSig]
-        int get_characterExtents(int offset, int coordinateType, out int x, out int y, out int width, out int height);
+        int get_characterExtents(
+            int offset, int coordinateType, out int x, out int y, out int width, out int height);
 
         [PreserveSig]
         int get_nSelections(out int count);

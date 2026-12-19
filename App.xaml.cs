@@ -224,7 +224,6 @@ public partial class App : Application
         }
 
         NativeMethods.GetCursorPos(out var point);
-        Logger.Write($"Foreground at trigger: {NativeMethods.GetForegroundTitle()}");
 
         var captured = await SelectionCapture.Capture(atCursor);
         var text = captured.Text;

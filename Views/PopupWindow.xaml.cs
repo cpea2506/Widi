@@ -49,7 +49,6 @@ public sealed partial class PopupWindow : Window
         {
             if (e.WindowActivationState == WindowActivationState.Deactivated && !isShowing)
             {
-                Logger.Write($"Popup deactivated. Foreground now: {NativeMethods.GetForegroundTitle()}");
                 Dismiss();
             }
         };
@@ -95,7 +94,6 @@ public sealed partial class PopupWindow : Window
         _ = Task.Delay(300).ContinueWith(
             _ => DispatcherQueue.TryEnqueue(() => isShowing = false),
             TaskScheduler.Default);
-        Logger.Write($"Popup shown. Foreground now: {NativeMethods.GetForegroundTitle()}");
         StartDismissWatch();
 
         // A new lookup replaces the one that is still running, so stop its requests instead of letting them finish.

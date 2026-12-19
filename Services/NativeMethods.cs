@@ -78,13 +78,6 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll")]
     public static partial nint GetForegroundWindow();
 
-    public static unsafe int GetWindowText(nint hwnd, Span<char> text)
-    {
-        fixed (char* buffer = text)
-        {
-            return GetWindowText(hwnd, buffer, text.Length);
-        }
-    }
 
     [LibraryImport("user32.dll", EntryPoint = "GetMessageW")]
     public static partial int GetMessage(out MSG msg, nint hwnd, uint min, uint max);
@@ -167,8 +160,6 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll")]
     public static partial nint WindowFromPoint(POINT point);
 
-    [LibraryImport("user32.dll", EntryPoint = "GetWindowTextW")]
-    private static unsafe partial int GetWindowText(nint hwnd, char* text, int maxCount);
 
     [LibraryImport("user32.dll", EntryPoint = "GetClassNameW")]
     private static unsafe partial int GetClassName(nint hwnd, char* className, int maxCount);
@@ -257,17 +248,6 @@ internal static partial class NativeMethods
         }
     }
 
-    /// <summary>
-    /// Gets the title of the foreground window for diagnostic logging.
-    /// </summary>
-    /// <returns>The window title, which is empty when there is none.</returns>
-    public static string GetForegroundTitle()
-    {
-        Span<char> title = stackalloc char[128];
-        var length = GetWindowText(GetForegroundWindow(), title);
-
-        return new string(title[..length]);
-    }
 
     [StructLayout(LayoutKind.Sequential)]
     public struct POINT

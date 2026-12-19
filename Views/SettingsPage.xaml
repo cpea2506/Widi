@@ -225,7 +225,7 @@
         Style="{StaticResource BodyStrongTextBlockStyle}"
         Text="About" />
       <ctk:SettingsCard
-        Description="Lookups are sent to Google Translate's public web endpoint. Closing the window keeps the app in the notification area; use its menu to quit."
+        Description="Lookups are sent to Google Translate, Wiktionary, dictionaryapi.dev and Datamuse. Closing the window keeps the app in the notification area; use its menu to quit."
         Header="Widi">
         <ctk:SettingsCard.HeaderIcon>
           <FontIcon Glyph="&#xE946;" />

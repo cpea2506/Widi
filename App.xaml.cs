@@ -80,6 +80,11 @@ public partial class App : Application
     /// <inheritdoc/>
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        // The handlers live as long as the process, so they are never removed.
+        UnhandledException += LogUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += LogDomainException;
+        TaskScheduler.UnobservedTaskException += LogUnobservedTaskException;
+
         Main = new MainWindow();
         var dispatcher = DispatcherQueue.GetForCurrentThread();
 
@@ -131,6 +136,21 @@ public partial class App : Application
         }
 
         _ = CheckForUpdatesInBackground();
+    }
+
+    private static void LogUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
+    {
+        Logger.Write($"Unhandled exception: {e.Exception}");
+    }
+
+    private static void LogDomainException(object sender, System.UnhandledExceptionEventArgs e)
+    {
+        Logger.Write($"Unhandled domain exception (terminating={e.IsTerminating}): {e.ExceptionObject}");
+    }
+
+    private static void LogUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        Logger.Write($"Unobserved task exception: {e.Exception}");
     }
 
     private async Task CheckForUpdatesInBackground()

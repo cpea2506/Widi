@@ -94,6 +94,7 @@ public partial class App : Application
         var settings = SettingsViewModel.Instance;
         tray.MouseLookupEnabled = settings.MouseLookupEnabled;
         ApplyHotkeys();
+        SelectionLocator.StartFirefoxWarmUp();
         settings.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SettingsViewModel.MouseLookupEnabled))

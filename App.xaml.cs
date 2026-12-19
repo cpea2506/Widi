@@ -24,6 +24,7 @@ public partial class App : Application
     private TrayService? tray;
     private PopupWindow? popup;
     private TrayMenuWindow? trayMenu;
+    private bool isTriggerRunning;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="App"/> class.
@@ -157,32 +158,35 @@ public partial class App : Application
     {
         try
         {
-            Logger.Write($"Trigger full={full} atCursor={atCursor}");
-
-            // A new lookup replaces the open popup. Hide it first so it does not hold the focus that Ctrl+C needs.
-            if (popup?.IsShown == true)
+            if (isTriggerRunning)
             {
-                popup.Dismiss();
-                await Task.Delay(80);
+                return;
             }
 
-            NativeMethods.GetCursorPos(out var point);
-            Logger.Write($"Foreground at trigger: {NativeMethods.GetForegroundTitle()}");
+            Logger.Write($"Trigger full={full} atCursor={atCursor}");
 
-            var captured = await SelectionCapture.Capture(atCursor);
-            var text = captured.Text;
+            // Only the capture is single-flight. A trigger during the lookup must still replace it.
+            isTriggerRunning = true;
 
-            Logger.Write($"Captured {(text is null ? "nothing" : $"{text.Length} chars")}");
+            (string Text, RectInt32 Anchor)? target;
 
-            if (string.IsNullOrWhiteSpace(text))
+            try
+            {
+                target = await CaptureLookupTarget(atCursor);
+            }
+            finally
+            {
+                isTriggerRunning = false;
+            }
+
+            if (target is not { } found)
             {
                 await Main.Present("", full);
                 return;
             }
 
             popup ??= new PopupWindow();
-            var anchor = captured.Bounds ?? new RectInt32(point.X, point.Y, 0, 0);
-            await popup.ShowFor(text.Trim(), full, anchor);
+            await popup.ShowFor(found.Text, full, found.Anchor);
         }
         catch (Exception exception)
         {
@@ -190,6 +194,30 @@ public partial class App : Application
         }
     }
 
+    private async Task<(string Text, RectInt32 Anchor)?> CaptureLookupTarget(bool atCursor)
+    {
+        // A new lookup replaces the open popup. Hide it first so it does not hold the focus that Ctrl+C needs.
+        if (popup?.IsShown == true)
+        {
+            popup.Dismiss();
+            await Task.Delay(80);
+        }
+
+        NativeMethods.GetCursorPos(out var point);
+        Logger.Write($"Foreground at trigger: {NativeMethods.GetForegroundTitle()}");
+
+        var captured = await SelectionCapture.Capture(atCursor);
+        var text = captured.Text;
+
+        Logger.Write($"Captured {(text is null ? "nothing" : $"{text.Length} chars")}");
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        return (text.Trim(), captured.Bounds ?? new RectInt32(point.X, point.Y, 0, 0));
+    }
     private void ApplyHotkeys()
     {
         var settings = SettingsViewModel.Instance;
@@ -203,42 +231,32 @@ public partial class App : Application
     {
         try
         {
-            if (popup?.IsShown == true)
-            {
-                popup.Dismiss();
-            }
-
-            var shot = ScreenCapture.Capture();
-
-            if (shot is null)
-            {
-                tray?.Notify("Widi", "The screen could not be captured.");
-                return;
-            }
-
-            var region = await new ScreenshotWindow(shot).Pick();
-
-            if (region is not { } picked)
+            if (isTriggerRunning)
             {
                 return;
             }
 
-            var settings = SettingsViewModel.Instance;
-            var text = await ScreenTextReader.Read(shot, picked, (string[])[settings.First.Code, settings.Second.Code]);
+            // Only the capture is single-flight. A trigger during the lookup must still replace it.
+            isTriggerRunning = true;
 
-            Logger.Write($"Screenshot OCR read {text.Length} chars");
+            (string Text, RectInt32 Anchor)? target;
 
-            if (string.IsNullOrWhiteSpace(text))
+            try
             {
-                tray?.Notify("Widi", "No text was found in the selected area.");
+                target = await CaptureScreenshotTarget();
+            }
+            finally
+            {
+                isTriggerRunning = false;
+            }
+
+            if (target is not { } found)
+            {
                 return;
             }
 
             popup ??= new PopupWindow();
-
-            var anchor = new RectInt32(shot.Bounds.X + picked.X, shot.Bounds.Y + picked.Y, picked.Width, picked.Height);
-
-            await popup.ShowFor(text, true, anchor);
+            await popup.ShowFor(found.Text, true, found.Anchor);
         }
         catch (Exception exception)
         {
@@ -246,6 +264,41 @@ public partial class App : Application
         }
     }
 
+    private async Task<(string Text, RectInt32 Anchor)?> CaptureScreenshotTarget()
+    {
+        if (popup?.IsShown == true)
+        {
+            popup.Dismiss();
+        }
+
+        var shot = ScreenCapture.Capture();
+
+        if (shot is null)
+        {
+            tray?.Notify("Widi", "The screen could not be captured.");
+            return null;
+        }
+
+        var region = await new ScreenshotWindow(shot).Pick();
+
+        if (region is not { } picked)
+        {
+            return null;
+        }
+
+        var settings = SettingsViewModel.Instance;
+        var text = await ScreenTextReader.Read(shot, picked, (string[])[settings.First.Code, settings.Second.Code]);
+
+        Logger.Write($"Screenshot OCR read {text.Length} chars");
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            tray?.Notify("Widi", "No text was found in the selected area.");
+            return null;
+        }
+
+        return (text, new RectInt32(shot.Bounds.X + picked.X, shot.Bounds.Y + picked.Y, picked.Width, picked.Height));
+    }
     private void QuitApp()
     {
         IsQuitting = true;

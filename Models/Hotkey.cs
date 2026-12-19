@@ -31,6 +31,11 @@ public sealed record Hotkey(uint Modifiers, uint Key)
     public const uint Windows = 8;
 
     /// <summary>
+    /// Gets a value indicating whether the shortcut has Ctrl, Alt or Win, so that it does not take over a typing key.
+    /// </summary>
+    public bool HasCommandModifier => (Modifiers & (Alt | Control | Windows)) != 0;
+
+    /// <summary>
     /// Reads a saved shortcut.
     /// </summary>
     /// <param name="text">The saved text.</param>
@@ -43,10 +48,10 @@ public sealed record Hotkey(uint Modifiers, uint Key)
         if (parts.Length == 2
             && uint.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var modifiers)
             && uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var key)
-            && modifiers != 0
-            && key != 0)
+            && key != 0
+            && new Hotkey(modifiers, key) is { HasCommandModifier: true } hotkey)
         {
-            return new Hotkey(modifiers, key);
+            return hotkey;
         }
 
         return fallback;

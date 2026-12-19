@@ -69,13 +69,14 @@ public sealed partial class SettingsPage : Page
         modifiers |= IsDown(VirtualKey.Shift) ? Hotkey.Shift : 0;
         modifiers |= IsDown(VirtualKey.LeftWindows) || IsDown(VirtualKey.RightWindows) ? Hotkey.Windows : 0;
 
-        // A shortcut without a modifier would take over a normal key in every app.
-        if (modifiers == 0)
+        var hotkey = new Hotkey(modifiers, (uint)e.Key);
+
+        // Shift alone would take over a typing key in every app.
+        if (!hotkey.HasCommandModifier)
         {
+            ViewModel.HotkeyMessage = "A shortcut needs Ctrl, Alt or Win.";
             return;
         }
-
-        var hotkey = new Hotkey(modifiers, (uint)e.Key);
 
         switch ((sender as FrameworkElement)?.Tag as string)
         {

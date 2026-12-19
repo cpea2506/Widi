@@ -194,7 +194,16 @@ public sealed partial class TrayService : IDisposable
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvStdcall) })]
     private static nint InvokeMouseHook(int code, nint wParam, nint lParam)
     {
-        return instance?.HandleMouseHook(code, wParam, lParam) ?? 0;
+        // An exception must not leave managed code from a native callback.
+        try
+        {
+            return instance?.HandleMouseHook(code, wParam, lParam) ?? 0;
+        }
+        catch (Exception exception)
+        {
+            Logger.Write($"Mouse hook failed: {exception}");
+            return NativeMethods.CallNextHookEx(0, code, wParam, lParam);
+        }
     }
 
     private static unsafe nint InstallHook()
@@ -274,6 +283,20 @@ public sealed partial class TrayService : IDisposable
     }
 
     private nint ProcessWindowMessage(nint window, uint message, nint wParam, nint lParam)
+    {
+        // An exception must not leave managed code from a native callback.
+        try
+        {
+            return DispatchWindowMessage(window, message, wParam, lParam);
+        }
+        catch (Exception exception)
+        {
+            Logger.Write($"Window message {message} failed: {exception}");
+            return NativeMethods.DefWindowProc(window, message, wParam, lParam);
+        }
+    }
+
+    private nint DispatchWindowMessage(nint window, uint message, nint wParam, nint lParam)
     {
         if (message == NativeMethods.WM_HOTKEY)
         {

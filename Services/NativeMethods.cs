@@ -15,7 +15,8 @@ internal static partial class NativeMethods
     public const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2;
     public const uint NIF_MESSAGE = 1, NIF_ICON = 2, NIF_TIP = 4, NIF_INFO = 0x10;
     public const uint NIIF_WARNING = 2;
-    public const uint CF_UNICODETEXT = 13, GMEM_MOVEABLE = 2;
+    public const uint CF_BITMAP = 2, CF_METAFILEPICT = 3, CF_PALETTE = 9, CF_UNICODETEXT = 13, CF_ENHMETAFILE = 14;
+    public const uint GMEM_MOVEABLE = 2;
     public const int GWL_EXSTYLE = -20;
     public const long WS_EX_LAYERED = 0x80000, WS_EX_TOOLWINDOW = 0x80;
     public const int WH_MOUSE_LL = 14;
@@ -204,6 +205,9 @@ internal static partial class NativeMethods
     public static partial bool EmptyClipboard();
 
     [LibraryImport("user32.dll")]
+    public static partial uint EnumClipboardFormats(uint format);
+
+    [LibraryImport("user32.dll")]
     public static partial nint GetClipboardData(uint format);
 
     [LibraryImport("user32.dll")]
@@ -225,6 +229,10 @@ internal static partial class NativeMethods
     [LibraryImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool GlobalUnlock(nint memory);
+
+    [LibraryImport("kernel32.dll")]
+    public static partial nuint GlobalSize(nint memory);
+
     /// <summary>
     /// Forces a window to the foreground even when another app owns it. The foreground lock would otherwise only
     /// flash the taskbar button, so the input queue of the current foreground thread is shared for a moment.

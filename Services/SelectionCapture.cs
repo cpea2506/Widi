@@ -26,7 +26,7 @@ public static class SelectionCapture
     private static readonly string[] ConsoleWindowClasses = ["ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS"];
 
     /// <summary>
-    /// Copies the selection, then restores the previous clipboard text.
+    /// Copies the selection, then restores the previous clipboard contents.
     /// </summary>
     /// <param name="selectWordUnderCursor">True to double-click at the pointer first, which selects a word.</param>
     /// <returns>The selected text (null when nothing was copied) and the selection rectangle if known.</returns>
@@ -69,7 +69,7 @@ public static class SelectionCapture
             locating = SelectionLocator.Locate(new PointInt32(pointer.X, pointer.Y));
         }
 
-        var oldText = GetClipboardText();
+        var snapshot = await ClipboardSnapshot.Save();
         var sequence = NativeMethods.GetClipboardSequenceNumber();
 
         string? text = null;
@@ -93,7 +93,7 @@ public static class SelectionCapture
 
                 if (NativeMethods.GetClipboardSequenceNumber() != sequence)
                 {
-                    text = GetClipboardText();
+                    text = await GetClipboardText();
                     break;
                 }
             }
@@ -102,9 +102,10 @@ public static class SelectionCapture
             Logger.Write($"Ctrl+C attempt {attempt + 1}: clipboard {outcome}");
         }
 
-        if (text != null && oldText != null)
+        // The clipboard may have changed without text, for example when an image was copied.
+        if (snapshot is not null && NativeMethods.GetClipboardSequenceNumber() != sequence)
         {
-            SetClipboardText(oldText);
+            await snapshot.Restore();
         }
 
         // The rectangle is searched while Ctrl+C runs, because browsers need a moment
@@ -207,24 +208,9 @@ public static class SelectionCapture
         }
     }
 
-    private static bool TryOpenClipboard()
+    private static async Task<string?> GetClipboardText()
     {
-        for (var i = 0; i < 10; i++)
-        {
-            if (NativeMethods.OpenClipboard(0))
-            {
-                return true;
-            }
-
-            Thread.Sleep(10);
-        }
-
-        return false;
-    }
-
-    private static string? GetClipboardText()
-    {
-        if (!TryOpenClipboard())
+        if (!await ClipboardSnapshot.TryOpen())
         {
             return null;
         }
@@ -257,46 +243,6 @@ public static class SelectionCapture
             finally
             {
                 NativeMethods.GlobalUnlock(handle);
-            }
-        }
-        finally
-        {
-            NativeMethods.CloseClipboard();
-        }
-    }
-
-    private static void SetClipboardText(string text)
-    {
-        if (!TryOpenClipboard())
-        {
-            return;
-        }
-
-        try
-        {
-            NativeMethods.EmptyClipboard();
-            var bytes = (text.Length + 1) * 2;
-            var handle = NativeMethods.GlobalAlloc(NativeMethods.GMEM_MOVEABLE, (nuint)bytes);
-
-            if (handle == 0)
-            {
-                return;
-            }
-
-            var pointer = NativeMethods.GlobalLock(handle);
-
-            if (pointer == 0)
-            {
-                NativeMethods.GlobalFree(handle);
-                return;
-            }
-
-            Marshal.Copy((text + "\0").ToCharArray(), 0, pointer, text.Length + 1);
-            NativeMethods.GlobalUnlock(handle);
-
-            if (NativeMethods.SetClipboardData(NativeMethods.CF_UNICODETEXT, handle) == 0)
-            {
-                NativeMethods.GlobalFree(handle);
             }
         }
         finally

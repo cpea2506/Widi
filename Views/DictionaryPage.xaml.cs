@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -72,6 +73,7 @@ public sealed partial class DictionaryPage : Page
 
         return null;
     }
+
     private void QueryBox_Loaded(object sender, RoutedEventArgs e)
     {
         // The inner text box carries the input method and clipboard hooks that the auto suggest box hides.
@@ -84,8 +86,8 @@ public sealed partial class DictionaryPage : Page
         }
 
         inputBox = box;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(box, "QueryTextBox");
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, "Word or phrase");
+        AutomationProperties.SetAutomationId(box, "QueryTextBox");
+        AutomationProperties.SetName(box, "Word or phrase");
         box.TextCompositionStarted += InputBox_TextCompositionStarted;
         box.TextCompositionEnded += InputBox_TextCompositionEnded;
         box.LostFocus += InputBox_LostFocus;
@@ -127,6 +129,7 @@ public sealed partial class DictionaryPage : Page
     {
         ViewModel.CommitHistory();
     }
+
     private void Suggestion_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is string word)

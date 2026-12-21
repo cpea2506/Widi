@@ -10,6 +10,8 @@ using Widi.Views;
 
 using Windows.Graphics;
 
+using LookupTarget = (string Text, Windows.Graphics.RectInt32 Anchor);
+
 namespace Widi;
 
 /// <summary>
@@ -187,19 +189,7 @@ public partial class App : Application
 
             Logger.Write($"Trigger full={full} atCursor={atCursor}");
 
-            // Only the capture is single-flight. A trigger during the lookup must still replace it.
-            isTriggerRunning = true;
-
-            (string Text, RectInt32 Anchor)? target;
-
-            try
-            {
-                target = await CaptureLookupTarget(atCursor);
-            }
-            finally
-            {
-                isTriggerRunning = false;
-            }
+            var target = await CaptureSingleFlight(() => CaptureLookupTarget(atCursor));
 
             if (target is not { } found)
             {
@@ -216,7 +206,22 @@ public partial class App : Application
         }
     }
 
-    private async Task<(string Text, RectInt32 Anchor)?> CaptureLookupTarget(bool atCursor)
+    // Only the capture is single-flight. A trigger during the lookup that follows must still replace it.
+    private async Task<LookupTarget?> CaptureSingleFlight(Func<Task<LookupTarget?>> capture)
+    {
+        isTriggerRunning = true;
+
+        try
+        {
+            return await capture();
+        }
+        finally
+        {
+            isTriggerRunning = false;
+        }
+    }
+
+    private async Task<LookupTarget?> CaptureLookupTarget(bool atCursor)
     {
         // A new lookup replaces the open popup. Hide it first so it does not hold the focus that Ctrl+C needs.
         if (popup?.IsShown == true)
@@ -243,6 +248,7 @@ public partial class App : Application
 
         return (text, captured.Bounds ?? new RectInt32(point.X, point.Y, 0, 0));
     }
+
     private void ApplyHotkeys()
     {
         var settings = SettingsViewModel.Instance;
@@ -261,19 +267,7 @@ public partial class App : Application
                 return;
             }
 
-            // Only the capture is single-flight. A trigger during the lookup must still replace it.
-            isTriggerRunning = true;
-
-            (string Text, RectInt32 Anchor)? target;
-
-            try
-            {
-                target = await CaptureScreenshotTarget();
-            }
-            finally
-            {
-                isTriggerRunning = false;
-            }
+            var target = await CaptureSingleFlight(CaptureScreenshotTarget);
 
             if (target is not { } found)
             {
@@ -289,7 +283,7 @@ public partial class App : Application
         }
     }
 
-    private async Task<(string Text, RectInt32 Anchor)?> CaptureScreenshotTarget()
+    private async Task<LookupTarget?> CaptureScreenshotTarget()
     {
         if (popup?.IsShown == true)
         {
@@ -324,6 +318,7 @@ public partial class App : Application
 
         return (text, new RectInt32(shot.Bounds.X + picked.X, shot.Bounds.Y + picked.Y, picked.Width, picked.Height));
     }
+
     private void QuitApp()
     {
         IsQuitting = true;

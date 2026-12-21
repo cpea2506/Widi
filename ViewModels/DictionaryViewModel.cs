@@ -127,12 +127,7 @@ public sealed partial class DictionaryViewModel : ObservableObject
 
     private async Task Suggest(string text)
     {
-        var previous = suggestSource;
-        var source = new CancellationTokenSource();
-
-        suggestSource = source;
-        previous?.Cancel();
-        previous?.Dispose();
+        var source = CancellationSources.Replace(ref suggestSource);
 
         text = text.Trim();
 
@@ -219,7 +214,7 @@ public sealed partial class DictionaryViewModel : ObservableObject
     {
         text = text.Trim();
 
-        var source = ReplaceRequest();
+        var source = CancellationSources.Replace(ref requestSource);
 
         if (text.Length == 0)
         {
@@ -257,20 +252,6 @@ public sealed partial class DictionaryViewModel : ObservableObject
         {
             // A newer search replaced this one while it waited.
         }
-    }
-
-    private CancellationTokenSource ReplaceRequest()
-    {
-        var previous = requestSource;
-        var source = new CancellationTokenSource();
-
-        requestSource = source;
-
-        // Cancel before dispose, so code that still holds the old token sees the cancellation.
-        previous?.Cancel();
-        previous?.Dispose();
-
-        return source;
     }
 
     private void ScheduleHistory(string text, bool full)

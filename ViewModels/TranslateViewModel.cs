@@ -193,13 +193,7 @@ public sealed partial class TranslateViewModel : ObservableObject
 
     private async Task Translate(int delayMilliseconds)
     {
-        var previous = requestSource;
-        var source = new CancellationTokenSource();
-
-        requestSource = source;
-        previous?.Cancel();
-        previous?.Dispose();
-
+        var source = CancellationSources.Replace(ref requestSource);
         var text = Input.Trim();
 
         if (text.Length == 0)

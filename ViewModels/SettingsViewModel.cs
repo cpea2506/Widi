@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,6 +18,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 {
     private const string StartupTaskId = "WidiStartup";
     private const string LastUpdateCheckKey = "LastUpdateCheck";
+    private const string MouseLookupKey = "MouseLookup";
+    private const string AutoUpdateKey = "AutoUpdate";
 
     private readonly bool isLoading = true;
     private UpdateInfo? pendingUpdate;
@@ -26,8 +29,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         First = LanguageCatalog.Get(Read("First", "en")) ?? LanguageCatalog.Get("en")!;
         Second = LanguageCatalog.Get(Read("Second", "vi")) ?? LanguageCatalog.Get("vi")!;
-        MouseLookupEnabled = Read("MouseLookup", "0") == "1";
-        AutoUpdate = Read("AutoUpdate", "1") == "1";
+        MouseLookupEnabled = ReadFlag(MouseLookupKey, false);
+        AutoUpdate = ReadFlag(AutoUpdateKey, true);
         LookupHotkey = Hotkey.Parse(Read(nameof(LookupHotkey), ""), DefaultLookup);
         TranslateHotkey = Hotkey.Parse(Read(nameof(TranslateHotkey), ""), DefaultTranslate);
         ScreenshotHotkey = Hotkey.Parse(Read(nameof(ScreenshotHotkey), ""), DefaultScreenshot);
@@ -255,7 +258,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnMouseLookupEnabledChanged(bool value)
     {
-        Write("MouseLookup", value ? "1" : "0");
+        WriteFlag(MouseLookupKey, value);
+    }
+
+    partial void OnAutoUpdateChanged(bool value)
+    {
+        WriteFlag(AutoUpdateKey, value);
     }
 
     partial void OnStartupMessageChanged(string value)
@@ -276,6 +284,16 @@ public sealed partial class SettingsViewModel : ObservableObject
         return SettingsStore.Read(key, fallback);
     }
 
+    private static bool ReadFlag(string key, bool fallback)
+    {
+        return Read(key, fallback ? "1" : "0") == "1";
+    }
+
+    private void WriteFlag(string key, bool value)
+    {
+        Write(key, value ? "1" : "0");
+    }
+
     private void Write(string key, string value)
     {
         if (!isLoading)
@@ -294,7 +312,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             var found = await Updater.Check();
 
-            Write(LastUpdateCheckKey, DateTime.UtcNow.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Write(LastUpdateCheckKey, DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture));
             pendingUpdate = found;
             IsUpdateAvailable = found is not null;
             UpdateMessage = found is null
@@ -338,11 +356,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool CanInstall()
     {
         return IsUpdateAvailable && !IsUpdateBusy;
-    }
-
-    partial void OnAutoUpdateChanged(bool value)
-    {
-        Write("AutoUpdate", value ? "1" : "0");
     }
 
     private async Task RefreshStartup()

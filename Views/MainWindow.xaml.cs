@@ -32,7 +32,7 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
 
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-        var scale = NativeMethods.GetDpiForWindow(hwnd) / 96.0;
+        var scale = NativeMethods.GetDpiScale(hwnd);
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         var width = Math.Min((int)(WidthDip * scale), area.Width);
         var height = Math.Min((int)(HeightDip * scale), area.Height);

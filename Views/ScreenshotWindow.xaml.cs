@@ -2,6 +2,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -37,14 +38,7 @@ public sealed partial class ScreenshotWindow : Window
         this.shot = shot;
         InitializeComponent();
 
-        var presenter = OverlappedPresenter.Create();
-        presenter.IsResizable = false;
-        presenter.IsMaximizable = false;
-        presenter.IsMinimizable = false;
-        presenter.IsAlwaysOnTop = true;
-        presenter.SetBorderAndTitleBar(false, false);
-        AppWindow.SetPresenter(presenter);
-        AppWindow.IsShownInSwitchers = false;
+        OverlayPresenter.Apply(AppWindow, hasBorder: false);
 
         Closed += (_, _) => completion.TrySetResult(null);
     }
@@ -61,7 +55,7 @@ public sealed partial class ScreenshotWindow : Window
         AppWindow.MoveAndResize(bounds);
 
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-        scale = NativeMethods.GetDpiForWindow(hwnd) / 96.0;
+        scale = NativeMethods.GetDpiScale(hwnd);
 
         var bitmap = new WriteableBitmap(bounds.Width, bounds.Height);
 
@@ -92,7 +86,7 @@ public sealed partial class ScreenshotWindow : Window
             timer.Interval = TimeSpan.FromMilliseconds(30);
             timer.Tick += (_, _) =>
             {
-                var escapeIsDown = (NativeMethods.GetAsyncKeyState(NativeMethods.VK_ESCAPE) & 0x8000) != 0;
+                var escapeIsDown = NativeMethods.IsKeyDown(NativeMethods.VK_ESCAPE);
 
                 if (escapeIsDown && !escapeWasDown)
                 {
@@ -139,8 +133,8 @@ public sealed partial class ScreenshotWindow : Window
 
     private static void Place(FrameworkElement element, double x, double y, double width, double height)
     {
-        Microsoft.UI.Xaml.Controls.Canvas.SetLeft(element, x);
-        Microsoft.UI.Xaml.Controls.Canvas.SetTop(element, y);
+        Canvas.SetLeft(element, x);
+        Canvas.SetTop(element, y);
         element.Width = Math.Max(0, width);
         element.Height = Math.Max(0, height);
     }

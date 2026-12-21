@@ -16,10 +16,11 @@ public sealed record CapturedSelection(string? Text, RectInt32? Bounds);
 /// </summary>
 public static class SelectionCapture
 {
+    private const int VkShift = 0x10;
     private const int VkControl = 0x11;
     private const int VkAlt = 0x12;
-    private const int VkD = 0x44;
-    private const int VkT = 0x54;
+    private const int VkLeftWindows = 0x5B;
+    private const int VkRightWindows = 0x5C;
     private const ushort VkUnassigned = 0xE8;
 
     // Ctrl+C interrupts the running program in a console, so nothing is copied there.
@@ -54,7 +55,7 @@ public static class SelectionCapture
             locating = SelectionLocator.Locate();
 
             // Wait for the hotkey modifiers to be released so Ctrl+C is not seen as Ctrl+Alt+C.
-            for (var i = 0; i < 40 && (IsDown(VkAlt) || IsDown(VkControl) || IsDown(VkD) || IsDown(VkT)); i++)
+            for (var i = 0; i < 40 && IsAnyModifierDown(); i++)
             {
                 await Task.Delay(25);
             }
@@ -63,7 +64,7 @@ public static class SelectionCapture
         if (selectWordUnderCursor)
         {
             var click = new[] { CreateMouse(2), CreateMouse(4), CreateMouse(2), CreateMouse(4) };
-            _ = NativeMethods.SendInput(4, click, Marshal.SizeOf<NativeMethods.INPUT>());
+            SendInputs(click);
             await Task.Delay(120);
             NativeMethods.GetCursorPos(out var pointer);
             locating = SelectionLocator.Locate(new PointInt32(pointer.X, pointer.Y));
@@ -80,8 +81,7 @@ public static class SelectionCapture
             {
                 // Some apps (Windows 11 Notepad) still show their Alt key tips after the hotkey and ignore Ctrl+C.
                 // Escape closes the tips. It is sent only after a failed first try so a normal lookup never sends it.
-                _ = NativeMethods.SendInput(
-                    2, [CreateKey(0x1B, false), CreateKey(0x1B, true)], Marshal.SizeOf<NativeMethods.INPUT>());
+                SendInputs([CreateKey(0x1B, false), CreateKey(0x1B, true)]);
                 await Task.Delay(80);
             }
 
@@ -123,15 +123,26 @@ public static class SelectionCapture
     /// </summary>
     public static void CancelAltMenu()
     {
-        if (!IsDown(VkAlt))
+        if (!NativeMethods.IsKeyDown(VkAlt))
         {
             return;
         }
 
-        _ = NativeMethods.SendInput(
-            2,
-            [CreateKey(VkUnassigned, false), CreateKey(VkUnassigned, true)],
-            Marshal.SizeOf<NativeMethods.INPUT>());
+        SendInputs([CreateKey(VkUnassigned, false), CreateKey(VkUnassigned, true)]);
+    }
+
+    private static void SendInputs(ReadOnlySpan<NativeMethods.INPUT> inputs)
+    {
+        _ = NativeMethods.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<NativeMethods.INPUT>());
+    }
+
+    private static bool IsAnyModifierDown()
+    {
+        return NativeMethods.IsKeyDown(VkControl)
+            || NativeMethods.IsKeyDown(VkAlt)
+            || NativeMethods.IsKeyDown(VkShift)
+            || NativeMethods.IsKeyDown(VkLeftWindows)
+            || NativeMethods.IsKeyDown(VkRightWindows);
     }
 
     private static string Describe(RectInt32? bounds)
@@ -160,11 +171,6 @@ public static class SelectionCapture
         };
     }
 
-    private static bool IsDown(int virtualKey)
-    {
-        return (NativeMethods.GetAsyncKeyState(virtualKey) & 0x8000) != 0;
-    }
-
     /// <summary>
     /// Injects key-ups for Ctrl and Alt that are physically still held. The keys are deliberately not pressed again
     /// afterwards. The user may have let go during the capture, and a re-injected key-down would then stay stuck.
@@ -174,21 +180,21 @@ public static class SelectionCapture
     {
         var keys = new List<NativeMethods.INPUT>();
 
-        if (IsDown(VkAlt))
+        if (NativeMethods.IsKeyDown(VkAlt))
         {
             keys.Add(CreateKey(VkUnassigned, false));
             keys.Add(CreateKey(VkUnassigned, true));
             keys.Add(CreateKey(VkAlt, true));
         }
 
-        if (IsDown(VkControl))
+        if (NativeMethods.IsKeyDown(VkControl))
         {
             keys.Add(CreateKey(VkControl, true));
         }
 
         if (keys.Count > 0)
         {
-            _ = NativeMethods.SendInput((uint)keys.Count, [.. keys], Marshal.SizeOf<NativeMethods.INPUT>());
+            SendInputs(keys.ToArray());
         }
     }
 
@@ -203,7 +209,7 @@ public static class SelectionCapture
 
         foreach (var (virtualKey, isUp) in steps)
         {
-            _ = NativeMethods.SendInput(1, [CreateKey(virtualKey, isUp)], Marshal.SizeOf<NativeMethods.INPUT>());
+            SendInputs([CreateKey(virtualKey, isUp)]);
             await Task.Delay(12);
         }
     }

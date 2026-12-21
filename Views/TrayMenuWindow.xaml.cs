@@ -25,14 +25,7 @@ public sealed partial class TrayMenuWindow : Window
     {
         InitializeComponent();
 
-        var presenter = OverlappedPresenter.Create();
-        presenter.IsResizable = false;
-        presenter.IsMaximizable = false;
-        presenter.IsMinimizable = false;
-        presenter.IsAlwaysOnTop = true;
-        presenter.SetBorderAndTitleBar(false, false);
-        AppWindow.SetPresenter(presenter);
-        AppWindow.IsShownInSwitchers = false;
+        OverlayPresenter.Apply(AppWindow, hasBorder: false);
 
         const uint alphaFlag = 2;
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
@@ -57,7 +50,7 @@ public sealed partial class TrayMenuWindow : Window
         AppWindow.Move(new PointInt32(x, y - height));
 
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-        anchorHeightDip = height / (NativeMethods.GetDpiForWindow(hwnd) / 96.0);
+        anchorHeightDip = height / NativeMethods.GetDpiScale(hwnd);
         AppWindow.Show();
         Activate();
 

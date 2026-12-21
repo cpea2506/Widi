@@ -45,7 +45,7 @@ public sealed record Screenshot(RectInt32 Bounds, byte[] Pixels)
 /// <summary>
 /// Copies the screen with GDI, which needs no capture permission and works on every Windows version.
 /// </summary>
-public static partial class ScreenCapture
+public static class ScreenCapture
 {
     private const int SmXVirtualScreen = 76;
     private const int SmYVirtualScreen = 77;
@@ -62,40 +62,40 @@ public static partial class ScreenCapture
     /// <returns>The screenshot, or null when Windows refused to copy the screen.</returns>
     public static Screenshot? Capture()
     {
-        var x = GetSystemMetrics(SmXVirtualScreen);
-        var y = GetSystemMetrics(SmYVirtualScreen);
-        var width = GetSystemMetrics(SmCxVirtualScreen);
-        var height = GetSystemMetrics(SmCyVirtualScreen);
+        var x = NativeMethods.GetSystemMetrics(SmXVirtualScreen);
+        var y = NativeMethods.GetSystemMetrics(SmYVirtualScreen);
+        var width = NativeMethods.GetSystemMetrics(SmCxVirtualScreen);
+        var height = NativeMethods.GetSystemMetrics(SmCyVirtualScreen);
 
         if (width <= 0 || height <= 0)
         {
             return null;
         }
 
-        var screen = GetDC(0);
-        var memory = CreateCompatibleDC(screen);
-        var bitmap = CreateCompatibleBitmap(screen, width, height);
-        var previous = SelectObject(memory, bitmap);
+        var screen = NativeMethods.GetDC(0);
+        var memory = NativeMethods.CreateCompatibleDC(screen);
+        var bitmap = NativeMethods.CreateCompatibleBitmap(screen, width, height);
+        var previous = NativeMethods.SelectObject(memory, bitmap);
 
         try
         {
-            if (!BitBlt(memory, 0, 0, width, height, screen, x, y, SrcCopy | CaptureBlt))
+            if (!NativeMethods.BitBlt(memory, 0, 0, width, height, screen, x, y, SrcCopy | CaptureBlt))
             {
                 return null;
             }
 
-            var info = new BitmapInfoHeader
+            var info = new NativeMethods.BITMAPINFOHEADER
             {
-                Size = (uint)Marshal.SizeOf<BitmapInfoHeader>(),
-                Width = width,
-                Height = -height,
-                Planes = 1,
-                BitCount = 32,
-                Compression = BiRgb,
+                biSize = (uint)Marshal.SizeOf<NativeMethods.BITMAPINFOHEADER>(),
+                biWidth = width,
+                biHeight = -height,
+                biPlanes = 1,
+                biBitCount = 32,
+                biCompression = BiRgb,
             };
             var pixels = new byte[width * height * 4];
 
-            if (GetDIBits(memory, bitmap, 0, (uint)height, pixels, ref info, DibRgbColors) == 0)
+            if (NativeMethods.GetDIBits(memory, bitmap, 0, (uint)height, pixels, ref info, DibRgbColors) == 0)
             {
                 return null;
             }
@@ -104,61 +104,10 @@ public static partial class ScreenCapture
         }
         finally
         {
-            SelectObject(memory, previous);
-            DeleteObject(bitmap);
-            DeleteDC(memory);
-            _ = ReleaseDC(0, screen);
+            NativeMethods.SelectObject(memory, previous);
+            NativeMethods.DeleteObject(bitmap);
+            NativeMethods.DeleteDC(memory);
+            _ = NativeMethods.ReleaseDC(0, screen);
         }
-    }
-
-    [LibraryImport("user32.dll")]
-    private static partial int GetSystemMetrics(int index);
-
-    [LibraryImport("user32.dll")]
-    private static partial nint GetDC(nint window);
-
-    [LibraryImport("user32.dll")]
-    private static partial int ReleaseDC(nint window, nint context);
-
-    [LibraryImport("gdi32.dll")]
-    private static partial nint CreateCompatibleDC(nint context);
-
-    [LibraryImport("gdi32.dll")]
-    private static partial nint CreateCompatibleBitmap(nint context, int width, int height);
-
-    [LibraryImport("gdi32.dll")]
-    private static partial nint SelectObject(nint context, nint handle);
-
-    [LibraryImport("gdi32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool BitBlt(
-        nint destination, int x, int y, int width, int height, nint source, int sourceX, int sourceY, uint operation);
-
-    [LibraryImport("gdi32.dll")]
-    private static partial int GetDIBits(
-        nint context, nint bitmap, uint start, uint lines, [Out] byte[] bits, ref BitmapInfoHeader info, uint usage);
-
-    [LibraryImport("gdi32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool DeleteObject(nint handle);
-
-    [LibraryImport("gdi32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool DeleteDC(nint context);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct BitmapInfoHeader
-    {
-        public uint Size;
-        public int Width;
-        public int Height;
-        public ushort Planes;
-        public ushort BitCount;
-        public uint Compression;
-        public uint SizeImage;
-        public int XPelsPerMeter;
-        public int YPelsPerMeter;
-        public uint ColorsUsed;
-        public uint ColorsImportant;
     }
 }

@@ -35,14 +35,7 @@ public sealed partial class PopupWindow : Window
     {
         InitializeComponent();
 
-        var presenter = OverlappedPresenter.Create();
-        presenter.IsResizable = false;
-        presenter.IsMaximizable = false;
-        presenter.IsMinimizable = false;
-        presenter.IsAlwaysOnTop = true;
-        presenter.SetBorderAndTitleBar(true, false);
-        AppWindow.SetPresenter(presenter);
-        AppWindow.IsShownInSwitchers = false;
+        OverlayPresenter.Apply(AppWindow, hasBorder: true);
 
         Closed += (_, _) => watchTimer?.Stop();
         Activated += (_, e) =>
@@ -97,12 +90,7 @@ public sealed partial class PopupWindow : Window
         StartDismissWatch();
 
         // A new lookup replaces the one that is still running, so stop its requests instead of letting them finish.
-        var previous = lookupSource;
-        var source = new CancellationTokenSource();
-
-        lookupSource = source;
-        previous?.Cancel();
-        previous?.Dispose();
+        var source = CancellationSources.Replace(ref lookupSource);
 
         Result.Clear();
         await Result.Run(selection, full, source.Token);
@@ -119,9 +107,9 @@ public sealed partial class PopupWindow : Window
 
     private static bool IsAnyButtonDown()
     {
-        return (NativeMethods.GetAsyncKeyState(NativeMethods.VK_LBUTTON) & 0x8000) != 0
-            || (NativeMethods.GetAsyncKeyState(NativeMethods.VK_RBUTTON) & 0x8000) != 0
-            || (NativeMethods.GetAsyncKeyState(NativeMethods.VK_MBUTTON) & 0x8000) != 0;
+        return NativeMethods.IsKeyDown(NativeMethods.VK_LBUTTON)
+            || NativeMethods.IsKeyDown(NativeMethods.VK_RBUTTON)
+            || NativeMethods.IsKeyDown(NativeMethods.VK_MBUTTON);
     }
 
     /// <summary>
@@ -150,9 +138,10 @@ public sealed partial class PopupWindow : Window
         }
         catch
         {
+            // Without the system setting the text scale stays at 1.
         }
 
-        var scale = NativeMethods.GetDpiForWindow(windowHandle) / 96.0;
+        var scale = NativeMethods.GetDpiScale(windowHandle);
         var corner = new PointInt32(anchor.X + anchor.Width, anchor.Y + anchor.Height);
         var area = DisplayArea.GetFromPoint(corner, DisplayAreaFallback.Nearest).WorkArea;
         var width = Math.Min((int)(WidthDip * scale * textScale), area.Width * 9 / 10);
@@ -208,7 +197,7 @@ public sealed partial class PopupWindow : Window
             return;
         }
 
-        var isEscapeDown = (NativeMethods.GetAsyncKeyState(NativeMethods.VK_ESCAPE) & 0x8000) != 0;
+        var isEscapeDown = NativeMethods.IsKeyDown(NativeMethods.VK_ESCAPE);
         var isPointerDown = IsAnyButtonDown();
 
         if (isEscapeDown && !wasEscapeDown)

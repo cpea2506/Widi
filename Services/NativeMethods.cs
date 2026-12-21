@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Widi.Services;
 
 /// <summary>
-/// Win32 declarations for the tray icon, global hotkeys, clipboard and input synthesis.
+/// Win32 declarations for the tray icon, global hotkeys, clipboard, input synthesis and screen capture.
 /// Names, fields and layouts deliberately follow the native headers so that marshaling works, which is why
 /// this class does not follow the .NET naming rules.
 /// </summary>
@@ -160,7 +160,6 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll")]
     public static partial nint WindowFromPoint(POINT point);
 
-
     [LibraryImport("user32.dll", EntryPoint = "GetClassNameW")]
     private static unsafe partial int GetClassName(nint hwnd, char* className, int maxCount);
 
@@ -176,6 +175,26 @@ internal static partial class NativeMethods
 
     [LibraryImport("user32.dll")]
     public static partial short GetAsyncKeyState(int virtualKey);
+
+    /// <summary>
+    /// Checks whether a key or mouse button is held down right now.
+    /// </summary>
+    /// <param name="virtualKey">The virtual-key code.</param>
+    /// <returns>True while the key is down.</returns>
+    public static bool IsKeyDown(int virtualKey)
+    {
+        return (GetAsyncKeyState(virtualKey) & 0x8000) != 0;
+    }
+
+    /// <summary>
+    /// Gets the scale of a window relative to 96 DPI.
+    /// </summary>
+    /// <param name="hwnd">The window handle.</param>
+    /// <returns>The scale, for example 1.5 at 150 percent.</returns>
+    public static double GetDpiScale(nint hwnd)
+    {
+        return GetDpiForWindow(hwnd) / 96.0;
+    }
 
     [LibraryImport("user32.dll")]
     public static partial uint GetClipboardSequenceNumber();
@@ -404,5 +423,56 @@ internal static partial class NativeMethods
         public uint ulRawButtons;
         public int lLastX, lLastY;
         public uint ulExtraInformation;
+    }
+
+    [LibraryImport("user32.dll")]
+    public static partial int GetSystemMetrics(int index);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint GetDC(nint window);
+
+    [LibraryImport("user32.dll")]
+    public static partial int ReleaseDC(nint window, nint context);
+
+    [LibraryImport("gdi32.dll")]
+    public static partial nint CreateCompatibleDC(nint context);
+
+    [LibraryImport("gdi32.dll")]
+    public static partial nint CreateCompatibleBitmap(nint context, int width, int height);
+
+    [LibraryImport("gdi32.dll")]
+    public static partial nint SelectObject(nint context, nint handle);
+
+    [LibraryImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool BitBlt(
+        nint destination, int x, int y, int width, int height, nint source, int sourceX, int sourceY, uint operation);
+
+    [LibraryImport("gdi32.dll")]
+    public static partial int GetDIBits(
+        nint context, nint bitmap, uint start, uint lines, [Out] byte[] bits, ref BITMAPINFOHEADER info, uint usage);
+
+    [LibraryImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool DeleteObject(nint handle);
+
+    [LibraryImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool DeleteDC(nint context);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct BITMAPINFOHEADER
+    {
+        public uint biSize;
+        public int biWidth;
+        public int biHeight;
+        public ushort biPlanes;
+        public ushort biBitCount;
+        public uint biCompression;
+        public uint biSizeImage;
+        public int biXPelsPerMeter;
+        public int biYPelsPerMeter;
+        public uint biClrUsed;
+        public uint biClrImportant;
     }
 }

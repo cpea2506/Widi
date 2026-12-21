@@ -8,7 +8,7 @@ using Widi.Models;
 namespace Widi.Services;
 
 /// <summary>
-/// Owns a hidden window that provides the notification area icon and the global Ctrl+Alt+D and Ctrl+Alt+T hotkeys.
+/// Owns a hidden window that provides the notification area icon and the global hotkeys.
 /// It also watches for Ctrl+Alt+click. WinUI 3 has no built-in tray support.
 /// </summary>
 public sealed partial class TrayService : IDisposable
@@ -79,13 +79,13 @@ public sealed partial class TrayService : IDisposable
     /// <returns>A warning that names the shortcuts another app already uses, or an empty string.</returns>
     public string ApplyHotkeys(Hotkey lookup, Hotkey translate, Hotkey screenshot)
     {
-        NativeMethods.UnregisterHotKey(hwnd, LookupHotkeyId);
-        NativeMethods.UnregisterHotKey(hwnd, TranslateHotkeyId);
-        NativeMethods.UnregisterHotKey(hwnd, ScreenshotHotkeyId);
+        UnregisterHotkeys();
 
         var failed = new List<string>();
+        (int Id, Hotkey Hotkey)[] requested =
+            [(LookupHotkeyId, lookup), (TranslateHotkeyId, translate), (ScreenshotHotkeyId, screenshot)];
 
-        foreach (var (id, hotkey) in new[] { (LookupHotkeyId, lookup), (TranslateHotkeyId, translate), (ScreenshotHotkeyId, screenshot) })
+        foreach (var (id, hotkey) in requested)
         {
             if (!NativeMethods.RegisterHotKey(hwnd, id, hotkey.Modifiers | NativeMethods.MOD_NOREPEAT, hotkey.Key))
             {
@@ -102,7 +102,7 @@ public sealed partial class TrayService : IDisposable
 
         var message = $"{string.Join(", ", failed)} is already used by another app or is not allowed. " +
             "Choose another shortcut in Settings.";
-        ShowBalloon("Widi", message);
+        Notify("Widi", message);
 
         return message;
     }
@@ -158,9 +158,7 @@ public sealed partial class TrayService : IDisposable
 
         var data = CreateIconData(0);
         NativeMethods.Shell_NotifyIcon(NativeMethods.NIM_DELETE, ref data);
-        NativeMethods.UnregisterHotKey(hwnd, LookupHotkeyId);
-        NativeMethods.UnregisterHotKey(hwnd, TranslateHotkeyId);
-        NativeMethods.UnregisterHotKey(hwnd, ScreenshotHotkeyId);
+        UnregisterHotkeys();
         NativeMethods.DestroyWindow(hwnd);
 
         if (icon != 0)
@@ -168,6 +166,13 @@ public sealed partial class TrayService : IDisposable
             NativeMethods.DestroyIcon(icon);
             icon = 0;
         }
+    }
+
+    private void UnregisterHotkeys()
+    {
+        NativeMethods.UnregisterHotKey(hwnd, LookupHotkeyId);
+        NativeMethods.UnregisterHotKey(hwnd, TranslateHotkeyId);
+        NativeMethods.UnregisterHotKey(hwnd, ScreenshotHotkeyId);
     }
 
     private unsafe void RegisterWindowClass(nint instanceHandle)
@@ -184,11 +189,6 @@ public sealed partial class TrayService : IDisposable
             };
             NativeMethods.RegisterClassEx(ref windowClass);
         }
-    }
-
-    private static bool IsDown(int virtualKey)
-    {
-        return (NativeMethods.GetAsyncKeyState(virtualKey) & 0x8000) != 0;
     }
 
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvStdcall) })]
@@ -270,11 +270,6 @@ public sealed partial class TrayService : IDisposable
     /// <param name="title">The message title.</param>
     /// <param name="text">The message text.</param>
     public void Notify(string title, string text)
-    {
-        ShowBalloon(title, text);
-    }
-
-    private void ShowBalloon(string title, string text)
     {
         var data = CreateIconData(NativeMethods.NIF_INFO);
         data.SetBalloon(title, text);
@@ -408,7 +403,7 @@ public sealed partial class TrayService : IDisposable
         {
             var message = (uint)wParam;
 
-            if (message == NativeMethods.WM_LBUTTONDOWN && IsDown(VkControl) && IsDown(VkAlt))
+            if (message == NativeMethods.WM_LBUTTONDOWN && NativeMethods.IsKeyDown(VkControl) && NativeMethods.IsKeyDown(VkAlt))
             {
                 swallowNextButtonUp = true;
                 uiQueue.TryEnqueue(() => FireMouseLookup("hook"));
@@ -482,7 +477,7 @@ public sealed partial class TrayService : IDisposable
 
         var isLeftDown = (mouse.usButtonFlags & 0x1) != 0;
 
-        if (isLeftDown && IsDown(VkControl) && IsDown(VkAlt))
+        if (isLeftDown && NativeMethods.IsKeyDown(VkControl) && NativeMethods.IsKeyDown(VkAlt))
         {
             _ = RunRawFallback();
         }

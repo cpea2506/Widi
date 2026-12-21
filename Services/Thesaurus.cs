@@ -101,7 +101,7 @@ public static class Thesaurus
     private static List<string> ReadWords(JsonDocument document)
     {
         return [.. document.RootElement.EnumerateArray()
-            .Select(item => item.TryGetProperty("word", out var word) ? word.GetString() ?? "" : "")
+            .Select(item => item.GetStringOrEmpty("word"))
             .Where(word => word.Length > 0)];
     }
 
@@ -121,7 +121,7 @@ public static class Thesaurus
 
             foreach (var meaning in meanings.EnumerateArray())
             {
-                var pos = meaning.TryGetProperty("partOfSpeech", out var p) ? p.GetString() ?? "" : "";
+                var pos = meaning.GetStringOrEmpty("partOfSpeech");
 
                 if (!byPartOfSpeech.TryGetValue(pos, out var lists))
                 {

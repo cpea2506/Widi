@@ -107,8 +107,7 @@ public static partial class Translator
     public static async Task<LookupResult> Sentence(
         string text, string sourceCode, string targetCode, CancellationToken cancellationToken = default)
     {
-        var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl={Uri.EscapeDataString(sourceCode)}" +
-            $"&tl={Uri.EscapeDataString(targetCode)}&dt=t&dt=rm&dj=1";
+        var url = BuildUrl(sourceCode, targetCode, "dt=t&dt=rm");
         var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
         var result = Parse(json, text, targetCode);
 
@@ -233,7 +232,7 @@ public static partial class Translator
     {
         try
         {
-            var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={Uri.EscapeDataString(targetCode)}&dt=t&dj=1";
+            var url = BuildUrl("auto", targetCode, "dt=t");
             var joined = string.Join("\n", lines.Select(line => line.Replace('\n', ' ')));
             var json = await Post(url, joined, cancellationToken).ConfigureAwait(false);
             var translation = Parse(json, joined, targetCode).Translation;
@@ -302,7 +301,7 @@ public static partial class Translator
     {
         try
         {
-            var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={Uri.EscapeDataString(targetCode)}&dt=t&dj=1";
+            var url = BuildUrl("auto", targetCode, "dt=t");
             var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
 
             return Parse(json, text, targetCode).Translation;
@@ -333,12 +332,16 @@ public static partial class Translator
         string text, string targetCode, CancellationToken cancellationToken)
     {
         // hl sets the language of labels such as "noun", which follow the language of the translation.
-        var labelCode = targetCode;
-        var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={Uri.EscapeDataString(targetCode)}" +
-            $"&hl={Uri.EscapeDataString(labelCode)}&dt=t&dt=bd&dt=md&dt=ex&dt=rm&dj=1";
+        var url = BuildUrl("auto", targetCode, $"hl={Uri.EscapeDataString(targetCode)}&dt=t&dt=bd&dt=md&dt=ex&dt=rm");
         var json = await Post(url, text, cancellationToken).ConfigureAwait(false);
 
         return Parse(json, text, targetCode);
+    }
+
+    private static string BuildUrl(string sourceCode, string targetCode, string options)
+    {
+        return $"https://translate.googleapis.com/translate_a/single?client=gtx&sl={Uri.EscapeDataString(sourceCode)}" +
+            $"&tl={Uri.EscapeDataString(targetCode)}&{options}&dj=1";
     }
 
     private static async Task<string> Post(string url, string text, CancellationToken cancellationToken)
@@ -404,9 +407,9 @@ public static partial class Translator
         {
             foreach (var sentence in sentences.EnumerateArray())
             {
-                result.Translation += GetString(sentence, "trans");
-                result.Transliteration += GetString(sentence, "translit");
-                result.SourceTransliteration += GetString(sentence, "src_translit");
+                result.Translation += sentence.GetStringOrEmpty("trans");
+                result.Transliteration += sentence.GetStringOrEmpty("translit");
+                result.SourceTransliteration += sentence.GetStringOrEmpty("src_translit");
             }
         }
 
@@ -430,7 +433,7 @@ public static partial class Translator
         {
             foreach (var example in list.EnumerateArray())
             {
-                var line = MarkupPattern().Replace(GetString(example, "text"), "");
+                var line = MarkupPattern().Replace(example.GetStringOrEmpty("text"), "");
 
                 if (line.Length > 0 && result.Examples.Count < MaxExamples)
                 {
@@ -444,7 +447,7 @@ public static partial class Translator
 
     private static PartOfSpeechEntry ParseEntry(JsonElement group)
     {
-        var entry = new PartOfSpeechEntry { PartOfSpeech = GetString(group, "pos") };
+        var entry = new PartOfSpeechEntry { PartOfSpeech = group.GetStringOrEmpty("pos") };
 
         if (!group.TryGetProperty("entry", out var words))
         {
@@ -466,7 +469,7 @@ public static partial class Translator
             var reverseText = string.Join(", ", reverse);
             var suffix = reverseText.Length > 0 ? $"   ({reverseText})" : "";
 
-            entry.Items.Add($"{entry.Items.Count + 1}.  {GetString(word, "word")}{suffix}");
+            entry.Items.Add($"{entry.Items.Count + 1}.  {word.GetStringOrEmpty("word")}{suffix}");
         }
 
         return entry;
@@ -474,7 +477,7 @@ public static partial class Translator
 
     private static DefinitionEntry ParseDefinition(JsonElement group)
     {
-        var entry = new DefinitionEntry { PartOfSpeech = GetString(group, "pos") };
+        var entry = new DefinitionEntry { PartOfSpeech = group.GetStringOrEmpty("pos") };
 
         if (!group.TryGetProperty("entry", out var glosses))
         {
@@ -483,11 +486,11 @@ public static partial class Translator
 
         foreach (var gloss in glosses.EnumerateArray())
         {
-            var example = GetString(gloss, "example");
+            var example = gloss.GetStringOrEmpty("example");
             var quoted = example.Length > 0 ? $"“{example}”" : "";
 
             entry.Items.Add(new DefinitionLine(
-                $"{entry.Items.Count + 1}.  {GetString(gloss, "gloss")}", quoted, GetLabels(gloss)));
+                $"{entry.Items.Count + 1}.  {gloss.GetStringOrEmpty("gloss")}", quoted, GetLabels(gloss)));
         }
 
         return entry;
@@ -518,13 +521,4 @@ public static partial class Translator
         return string.Join(" · ", labels);
     }
 
-    private static string GetString(JsonElement element, string name)
-    {
-        if (element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String)
-        {
-            return value.GetString() ?? "";
-        }
-
-        return "";
-    }
 }

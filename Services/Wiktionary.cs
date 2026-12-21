@@ -61,9 +61,7 @@ public static partial class Wiktionary
                 {
                     foreach (var definition in definitions.EnumerateArray())
                     {
-                        var gloss = definition.TryGetProperty("definition", out var value)
-                            ? Clean(value.GetString() ?? "")
-                            : "";
+                        var gloss = Clean(definition.GetStringOrEmpty("definition"));
 
                         if (gloss.Length > 0 && glosses.Count < MaxGlosses)
                         {
@@ -72,7 +70,7 @@ public static partial class Wiktionary
                     }
                 }
 
-                var pos = section.TryGetProperty("partOfSpeech", out var p) ? p.GetString() ?? "" : "";
+                var pos = section.GetStringOrEmpty("partOfSpeech");
 
                 if (glosses.Count > 0 && groups.Count < MaxGroups)
                 {

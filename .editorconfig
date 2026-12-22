@@ -53,6 +53,10 @@ dotnet_separate_import_directive_groups = true
 
 # The UI Automation COM interfaces and AccessibleObjectFromWindow (which returns a COM object) cannot use
 # generated marshalling.
-[Services/SelectionLocator.cs]
+[Services/SelectionLocator.Interop.cs]
 dotnet_diagnostic.SYSLIB1054.severity = none
 dotnet_diagnostic.SYSLIB1096.severity = none
+
+# XAML event handlers must keep the (sender, e) signature even when they ignore the arguments.
+[Views/*.xaml.cs]
+dotnet_diagnostic.IDE0060.severity = none

@@ -420,7 +420,7 @@ public static partial class SelectionLocator
         }
 
         // Web content selections live on the document node, which is an ancestor of the focused object.
-        IVtableAccessible? candidate = current;
+        var candidate = current;
 
         for (var depth = 0; depth <= MaxAncestorDepth && candidate is not null; depth++)
         {

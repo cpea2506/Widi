@@ -386,6 +386,7 @@ public sealed partial class TrayService : IDisposable
             Name = "MouseLookupHook",
         };
         thread.Start();
+        // The hook must be installed before this method returns; the wait is short and bounded.
         ready.Wait(2000);
     }
 
@@ -403,7 +404,9 @@ public sealed partial class TrayService : IDisposable
         {
             var message = (uint)wParam;
 
-            if (message == NativeMethods.WM_LBUTTONDOWN && NativeMethods.IsKeyDown(VkControl) && NativeMethods.IsKeyDown(VkAlt))
+            if (message == NativeMethods.WM_LBUTTONDOWN
+                && NativeMethods.IsKeyDown(VkControl)
+                && NativeMethods.IsKeyDown(VkAlt))
             {
                 swallowNextButtonUp = true;
                 uiQueue.TryEnqueue(() => FireMouseLookup("hook"));

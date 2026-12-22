@@ -155,8 +155,9 @@
           IsOn="{x:Bind ViewModel.MouseLookupEnabled, Mode=TwoWay}" />
       </ctk:SettingsCard>
 
-
-      <ctk:SettingsCard Description="Select text in any app, then press the shortcut. Click the box and press a new combination to change it." Header="Look up selection">
+      <ctk:SettingsCard
+        Description="Select text in any app, then press the shortcut. Click the box and press a new combination to change it."
+        Header="Look up selection">
         <ctk:SettingsCard.HeaderIcon>
           <FontIcon Glyph="&#xE82D;" />
         </ctk:SettingsCard.HeaderIcon>
@@ -186,7 +187,9 @@
           Text="{x:Bind ViewModel.TranslateHotkeyText, Mode=OneWay}" />
       </ctk:SettingsCard>
 
-      <ctk:SettingsCard Description="Draw a rectangle on the screen. The text inside it is read and looked up." Header="Screenshot lookup">
+      <ctk:SettingsCard
+        Description="Draw a rectangle on the screen. The text inside it is read and looked up."
+        Header="Screenshot lookup">
         <ctk:SettingsCard.HeaderIcon>
           <FontIcon Glyph="&#xE722;" />
         </ctk:SettingsCard.HeaderIcon>
@@ -245,6 +248,4 @@
     </StackPanel>
   </ScrollViewer>
 </Page>
-
-
 

@@ -1,0 +1,4 @@
+# Keep text files normalized in the repository. The working tree uses the line endings from .editorconfig.
+* text=auto
+*.png binary
+*.ico binary

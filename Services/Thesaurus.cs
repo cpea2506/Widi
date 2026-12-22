@@ -90,10 +90,11 @@ public static class Thesaurus
         return JsonDocument.Parse(text);
     }
 
-    private static async Task<List<string>> GetWords(string relation, string escaped, CancellationToken cancellationToken)
+    private static async Task<List<string>> GetWords(
+        string relation, string escaped, CancellationToken cancellationToken)
     {
-        using var document = await GetJson(
-            $"https://api.datamuse.com/words?max={MaxWords}&{relation}={escaped}", cancellationToken).ConfigureAwait(false);
+        var url = $"https://api.datamuse.com/words?max={MaxWords}&{relation}={escaped}";
+        using var document = await GetJson(url, cancellationToken).ConfigureAwait(false);
 
         return ReadWords(document);
     }

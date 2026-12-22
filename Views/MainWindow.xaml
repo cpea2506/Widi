@@ -34,8 +34,6 @@
       </TitleBar.IconSource>
     </TitleBar>
 
-
-
     <NavigationView
       x:Name="Nav"
       Grid.Row="1"
@@ -72,6 +70,4 @@
     </NavigationView>
   </Grid>
 </Window>
-
-
 

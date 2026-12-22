@@ -33,6 +33,7 @@ public static class Logger
     public static void Close()
     {
         Queue.Writer.TryComplete();
+        // Shutdown and crash paths are synchronous, so the bounded wait cannot be awaited.
         Worker.Wait(TimeSpan.FromSeconds(1));
     }
 

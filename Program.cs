@@ -23,14 +23,8 @@ public static class Program
         if (!mainInstance.IsCurrent)
         {
             var arguments = AppInstance.GetCurrent().GetActivatedEventArgs();
-            using var done = new ManualResetEventSlim();
-
-            Task.Run(async () =>
-            {
-                await mainInstance.RedirectActivationToAsync(arguments);
-                done.Set();
-            });
-            done.Wait();
+            // Main is a synchronous STA entry point, so block on the redirect from a thread-pool thread.
+            Task.Run(() => mainInstance.RedirectActivationToAsync(arguments).AsTask()).GetAwaiter().GetResult();
 
             return 0;
         }

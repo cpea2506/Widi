@@ -176,8 +176,10 @@ public static partial class Translator
 
         if (!result.Text.Any(char.IsWhiteSpace))
         {
-            groups.AddRange((await Wiktionary.Get(result.Text, result.SourceCode, cancellationToken).ConfigureAwait(false))
-                .Select(group => (group.PartOfSpeech, group.Glosses)));
+            var wiktionary = await Wiktionary.Get(result.Text, result.SourceCode, cancellationToken)
+                .ConfigureAwait(false);
+
+            groups.AddRange(wiktionary.Select(group => (group.PartOfSpeech, group.Glosses)));
         }
 
         if (groups.Count == 0)
@@ -210,7 +212,11 @@ public static partial class Translator
 
         foreach (var (_, glosses) in groups)
         {
-            var entry = new DefinitionEntry { PartOfSpeech = translated[next++].ToLowerInvariant(), Title = translated[0] };
+            var entry = new DefinitionEntry
+            {
+                PartOfSpeech = translated[next++].ToLowerInvariant(),
+                Title = translated[0],
+            };
 
             foreach (var _ in glosses)
             {
@@ -284,7 +290,8 @@ public static partial class Translator
         }
 
         var labels = await TranslateLines(
-            ["Examples", "Thesaurus", "Synonyms", "Antonyms"], result.TargetCode, cancellationToken).ConfigureAwait(false);
+            ["Examples", "Thesaurus", "Synonyms", "Antonyms"], result.TargetCode, cancellationToken)
+            .ConfigureAwait(false);
 
         return labels is { Count: 4 } ? labels : null;
     }
@@ -515,7 +522,9 @@ public static partial class Translator
                 continue;
             }
 
-            labels.AddRange(kind.Value.EnumerateArray().Select(label => label.GetString() ?? "").Where(label => label.Length > 0));
+            labels.AddRange(kind.Value.EnumerateArray()
+                .Select(label => label.GetString() ?? "")
+                .Where(label => label.Length > 0));
         }
 
         return string.Join(" · ", labels);

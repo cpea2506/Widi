@@ -7,11 +7,19 @@
   <Grid x:Name="Anchor">
     <Grid.Resources>
       <MenuFlyout x:Key="TrayMenu" Closed="TrayMenu_Closed" Placement="TopEdgeAlignedLeft">
-        <MenuFlyoutItem AutomationProperties.AutomationId="TrayLookUp" Click="LookUp_Click" Tag="lookup" Text="Look up selection">
+        <MenuFlyoutItem
+          AutomationProperties.AutomationId="TrayLookUp"
+          Click="LookUp_Click"
+          Tag="lookup"
+          Text="Look up selection">
           <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE82D;" /></MenuFlyoutItem.Icon>
         </MenuFlyoutItem>
 
-        <MenuFlyoutItem AutomationProperties.AutomationId="TrayTranslate" Click="Translate_Click" Tag="translate" Text="Translate selection">
+        <MenuFlyoutItem
+          AutomationProperties.AutomationId="TrayTranslate"
+          Click="Translate_Click"
+          Tag="translate"
+          Text="Translate selection">
           <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C1;" /></MenuFlyoutItem.Icon>
         </MenuFlyoutItem>
 

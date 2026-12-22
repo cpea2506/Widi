@@ -28,7 +28,11 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll", EntryPoint = "RegisterClassExW")]
     public static partial ushort RegisterClassEx(ref WNDCLASSEX windowClass);
 
-    [LibraryImport("user32.dll", EntryPoint = "CreateWindowExW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
+    [LibraryImport(
+        "user32.dll",
+        EntryPoint = "CreateWindowExW",
+        StringMarshalling = StringMarshalling.Utf16,
+        SetLastError = true)]
     public static partial nint CreateWindowEx(
         uint exStyle, string className, string title, uint style, int x, int y, int width, int height,
         nint parent, nint menu, nint instance, nint param);
@@ -59,7 +63,8 @@ internal static partial class NativeMethods
     public static partial bool Shell_NotifyIcon(uint message, ref NOTIFYICONDATA data);
 
     [LibraryImport("shell32.dll", EntryPoint = "ExtractIconExW", StringMarshalling = StringMarshalling.Utf16)]
-    public static partial uint ExtractIconEx(string file, int index, [Out] nint[]? large, [Out] nint[]? small, uint count);
+    public static partial uint ExtractIconEx(
+        string file, int index, [Out] nint[]? large, [Out] nint[]? small, uint count);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -77,7 +82,6 @@ internal static partial class NativeMethods
 
     [LibraryImport("user32.dll")]
     public static partial nint GetForegroundWindow();
-
 
     [LibraryImport("user32.dll", EntryPoint = "GetMessageW")]
     public static partial int GetMessage(out MSG msg, nint hwnd, uint min, uint max);
@@ -266,7 +270,6 @@ internal static partial class NativeMethods
             }
         }
     }
-
 
     [StructLayout(LayoutKind.Sequential)]
     public struct POINT

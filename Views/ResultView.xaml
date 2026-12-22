@@ -100,7 +100,9 @@
           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
           Style="{StaticResource BodyStrongTextBlockStyle}"
           Text="{x:Bind Header, Mode=OneTime}" />
-        <ItemsControl ItemTemplate="{StaticResource DefinitionLineTemplate}" ItemsSource="{x:Bind Items, Mode=OneTime}" />
+        <ItemsControl
+          ItemTemplate="{StaticResource DefinitionLineTemplate}"
+          ItemsSource="{x:Bind Items, Mode=OneTime}" />
       </StackPanel>
     </DataTemplate>
   </UserControl.Resources>
@@ -211,9 +213,15 @@
             TextWrapping="Wrap"
             Visibility="{x:Bind ViewModel.HasTransliteration, Mode=OneWay}" />
 
-          <ItemsControl ItemTemplate="{StaticResource PartOfSpeechTemplate}" ItemsSource="{x:Bind ViewModel.Entries, Mode=OneWay}" />
-          <ItemsControl ItemTemplate="{StaticResource DefinitionTemplate}" ItemsSource="{x:Bind ViewModel.Definitions, Mode=OneWay}" />
-          <ItemsControl ItemTemplate="{StaticResource ThesaurusTemplate}" ItemsSource="{x:Bind ViewModel.Thesaurus, Mode=OneWay}" />
+          <ItemsControl
+            ItemTemplate="{StaticResource PartOfSpeechTemplate}"
+            ItemsSource="{x:Bind ViewModel.Entries, Mode=OneWay}" />
+          <ItemsControl
+            ItemTemplate="{StaticResource DefinitionTemplate}"
+            ItemsSource="{x:Bind ViewModel.Definitions, Mode=OneWay}" />
+          <ItemsControl
+            ItemTemplate="{StaticResource ThesaurusTemplate}"
+            ItemsSource="{x:Bind ViewModel.Thesaurus, Mode=OneWay}" />
 
           <StackPanel
             Margin="0,12,0,0"
@@ -224,7 +232,9 @@
               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
               Style="{StaticResource BodyStrongTextBlockStyle}"
               Text="{x:Bind ViewModel.ExamplesTitle, Mode=OneWay}" />
-            <ItemsControl ItemTemplate="{StaticResource ExampleTemplate}" ItemsSource="{x:Bind ViewModel.Examples, Mode=OneWay}" />
+            <ItemsControl
+              ItemTemplate="{StaticResource ExampleTemplate}"
+              ItemsSource="{x:Bind ViewModel.Examples, Mode=OneWay}" />
           </StackPanel>
         </StackPanel>
       </Grid>

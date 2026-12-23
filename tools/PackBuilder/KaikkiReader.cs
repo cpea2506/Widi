@@ -42,7 +42,7 @@ internal static class KaikkiReader
 
             if (root.TryGetProperty("senses", out var senses))
             {
-                AddSenses(word, pos, senses, writer, shortGlossed);
+                AddSenses(word, pos, senses, writer, shortGlossed, languageCode != "en");
             }
 
             AddTranslations(word, root, writer, translationCounts);
@@ -52,7 +52,12 @@ internal static class KaikkiReader
     }
 
     private static void AddSenses(
-        string word, string pos, JsonElement senses, PackWriter writer, HashSet<string> shortGlossed)
+        string word,
+        string pos,
+        JsonElement senses,
+        PackWriter writer,
+        HashSet<string> shortGlossed,
+        bool translatesToEnglish)
     {
         var added = 0;
 
@@ -75,10 +80,12 @@ internal static class KaikkiReader
             writer.AddDefinition(word, pos, gloss);
             added++;
 
-            // A short gloss is a usable word-for-word translation into English.
-            if (IsShort(gloss) && shortGlossed.Add($"{word}\u0001{pos}"))
+            // The first alternative of a short gloss is a usable word-for-word translation into English.
+            var alternative = glosses[0].GetString()?.Split(";")[0].Trim() ?? "";
+
+            if (translatesToEnglish && IsShort(alternative) && shortGlossed.Add($"{word}\u0001{pos}"))
             {
-                writer.AddTranslation(word, "en", gloss);
+                writer.AddTranslation(word, "en", alternative);
             }
         }
     }
@@ -114,7 +121,7 @@ internal static class KaikkiReader
 
     private static bool IsShort(string gloss)
     {
-        return !gloss.Contains('(') && gloss.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= MaxShortGlossWords;
+        return gloss.Length > 0 && !gloss.Contains('(') && gloss.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= MaxShortGlossWords;
     }
 
     private static string GetString(JsonElement element, string name)

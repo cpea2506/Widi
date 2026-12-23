@@ -16,8 +16,7 @@ public static class SettingsStore
     /// </summary>
     public static bool IsPackaged { get; } = DetectPackaged();
 
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Widi", "settings.txt");
+    private static string FilePath => Path.Combine(AppPaths.Root, "settings.txt");
 
     /// <summary>
     /// Reads a setting.

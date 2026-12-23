@@ -23,8 +23,7 @@ public static class DiskCache
 {
     private static readonly TimeSpan MaxAge = TimeSpan.FromDays(30);
 
-    private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Widi", "cache.db");
+    private static readonly string FilePath = Path.Combine(AppPaths.Root, "cache.db");
 
     private static readonly object Gate = new();
     private static SqliteConnection? connection;

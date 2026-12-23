@@ -28,6 +28,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="tools\**" />
+    <None Remove="tools\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="Assets\*.png" />
   </ItemGroup>
 

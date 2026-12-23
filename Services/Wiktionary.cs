@@ -32,6 +32,13 @@ public static partial class Wiktionary
     public static async Task<List<WiktionaryGroup>> Get(
         string word, string languageCode, CancellationToken cancellationToken = default)
     {
+        var local = Packs.Find(languageCode)?.GetDefinitions(word, MaxGroups, MaxGlosses);
+
+        if (local is { Count: > 0 })
+        {
+            return local;
+        }
+
         var key = $"wiktionary:{languageCode}:{word.ToLowerInvariant()}";
 
         if (DiskCache.TryGet(key, DiskCacheContext.Default.ListWiktionaryGroup, out var stored) && stored is not null)

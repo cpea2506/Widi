@@ -24,6 +24,13 @@ public static class Thesaurus
     /// <returns>The groups, possibly empty.</returns>
     public static async Task<List<ThesaurusGroup>> Get(string word, CancellationToken cancellationToken = default)
     {
+        var local = Packs.Find("en")?.GetThesaurus(word);
+
+        if (local is { Count: > 0 })
+        {
+            return local;
+        }
+
         var key = $"thesaurus:{word.ToLowerInvariant()}";
 
         if (DiskCache.TryGet(key, DiskCacheContext.Default.ListThesaurusGroup, out var stored) && stored is not null)
@@ -68,6 +75,13 @@ public static class Thesaurus
     /// <returns>The suggested words, possibly empty.</returns>
     public static async Task<List<string>> Suggest(string prefix, CancellationToken cancellationToken = default)
     {
+        var local = Packs.Find("en")?.Suggest(prefix, MaxSuggestions);
+
+        if (local is { Count: > 0 })
+        {
+            return local;
+        }
+
         try
         {
             var url = $"https://api.datamuse.com/sug?max={MaxSuggestions}&s={Uri.EscapeDataString(prefix)}";

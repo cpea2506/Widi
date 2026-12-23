@@ -36,7 +36,7 @@ public static class Packs
     /// Gets the codes of the installed packs.
     /// </summary>
     /// <returns>The base language codes.</returns>
-    public static IReadOnlyCollection<string> GetInstalledCodes()
+    public static string[] GetInstalledCodes()
     {
         return [.. Load().Keys];
     }

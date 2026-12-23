@@ -44,16 +44,41 @@ public static partial class Translator
             return cached;
         }
 
-        var result = await Fetch(text, second, cancellationToken).ConfigureAwait(false);
+        LookupResult result;
 
-        if (!LanguageCatalog.AreSame(result.SourceCode, first) && !LanguageCatalog.AreSame(result.TargetCode, first))
+        try
         {
-            result = await Fetch(text, first, cancellationToken).ConfigureAwait(false);
+            result = await Fetch(text, second, cancellationToken).ConfigureAwait(false);
+
+            if (!LanguageCatalog.AreSame(result.SourceCode, first) && !LanguageCatalog.AreSame(result.TargetCode, first))
+            {
+                result = await Fetch(text, first, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (Exception exception) when (IsUnreachable(exception, cancellationToken))
+        {
+            // Offline or throttled: a downloaded pack can still give the translation of a single word.
+            // The answer is not cached, so the next lookup asks Google again.
+            var offline = OfflineTranslator.Translate(text, first, second);
+
+            if (offline is null)
+            {
+                throw;
+            }
+
+            return offline;
         }
 
         Cache.Set(key, result);
 
         return result;
+    }
+
+    private static bool IsUnreachable(Exception exception, CancellationToken cancellationToken)
+    {
+        // A timeout of the HTTP client is reported as a cancellation that the caller did not ask for.
+        return exception is HttpRequestException or InvalidOperationException
+            || (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested);
     }
 
     /// <summary>

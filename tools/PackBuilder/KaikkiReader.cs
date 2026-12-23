@@ -11,6 +11,33 @@ internal static class KaikkiReader
     private const int MaxTranslationsPerWord = 3;
     private const int MaxShortGlossWords = 3;
 
+    private static readonly Dictionary<string, string> PartNames = new()
+    {
+        ["adj"] = "Adjective",
+        ["adv"] = "Adverb",
+        ["prep"] = "Preposition",
+        ["conj"] = "Conjunction",
+        ["intj"] = "Interjection",
+        ["pron"] = "Pronoun",
+        ["det"] = "Determiner",
+        ["num"] = "Numeral",
+        ["name"] = "Proper noun",
+        ["prep_phrase"] = "Prepositional phrase",
+        ["abbrev"] = "Abbreviation",
+        ["postp"] = "Postposition",
+        ["contraction"] = "Contraction",
+        ["particle"] = "Particle",
+        ["phrase"] = "Phrase",
+        ["proverb"] = "Proverb",
+        ["punct"] = "Punctuation mark",
+        ["symbol"] = "Symbol",
+        ["suffix"] = "Suffix",
+        ["prefix"] = "Prefix",
+        ["infix"] = "Infix",
+        ["affix"] = "Affix",
+        ["character"] = "Letter",
+    };
+
     /// <summary>
     /// Adds the headwords, definitions and translations of a dump to the pack.
     /// </summary>
@@ -133,6 +160,12 @@ internal static class KaikkiReader
 
     private static string Capitalize(string text)
     {
+        // Wiktextract abbreviates some parts of speech. The names match the ones that the Wiktionary web API uses.
+        if (PartNames.TryGetValue(text, out var name))
+        {
+            return name;
+        }
+
         return text.Length == 0 ? text : $"{char.ToUpperInvariant(text[0])}{text[1..]}";
     }
 }

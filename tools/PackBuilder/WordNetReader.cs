@@ -31,29 +31,56 @@ internal static class WordNetReader
         foreach (var (file, pos) in Parts)
         {
             var synsets = Parse(archive, file);
+            var groups = new Dictionary<string, (List<string> Synonyms, List<string> Antonyms)>();
 
             foreach (var (_, synset) in synsets)
             {
                 for (var i = 0; i < synset.Lemmas.Count; i++)
                 {
-                    var synonyms = synset.Lemmas.Where((_, index) => index != i);
-                    var antonyms = synset.Antonyms
-                        .Where(pointer => pointer.Source == i + 1 || pointer.Source == 0)
-                        .Select(pointer => FindLemma(synsets, pointer))
-                        .OfType<string>();
-                    var synonymText = string.Join(", ", synonyms.Take(MaxWords));
-                    var antonymText = string.Join(", ", antonyms.Take(MaxWords));
+                    var word = synset.Lemmas[i].ToLowerInvariant().Normalize();
 
-                    if (synonymText.Length > 0 || antonymText.Length > 0)
+                    if (!groups.TryGetValue(word, out var lists))
                     {
-                        writer.AddThesaurus(synset.Lemmas[i].ToLowerInvariant().Normalize(), pos, synonymText, antonymText);
-                        count++;
+                        lists = ([], []);
+                        groups[word] = lists;
                     }
+
+                    // A word has one group per part of speech, which gathers the words of all its senses.
+                    AddNew(lists.Synonyms, synset.Lemmas.Where((_, index) => index != i), word);
+                    AddNew(
+                        lists.Antonyms,
+                        synset.Antonyms
+                            .Where(pointer => pointer.Source == i + 1 || pointer.Source == 0)
+                            .Select(pointer => FindLemma(synsets, pointer))
+                            .OfType<string>(),
+                        word);
+                }
+            }
+
+            foreach (var (word, lists) in groups)
+            {
+                if (lists.Synonyms.Count > 0 || lists.Antonyms.Count > 0)
+                {
+                    writer.AddThesaurus(word, pos, string.Join(", ", lists.Synonyms), string.Join(", ", lists.Antonyms));
+                    count++;
                 }
             }
         }
 
         return count;
+    }
+
+    private static void AddNew(List<string> target, IEnumerable<string> words, string self)
+    {
+        foreach (var word in words)
+        {
+            if (target.Count < MaxWords
+                && !word.Equals(self, StringComparison.OrdinalIgnoreCase)
+                && !target.Contains(word, StringComparer.OrdinalIgnoreCase))
+            {
+                target.Add(word);
+            }
+        }
     }
 
     private static string? FindLemma(Dictionary<string, Synset> synsets, (int Source, string Target, int TargetWord) pointer)

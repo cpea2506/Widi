@@ -24,6 +24,25 @@ public static class Thesaurus
     /// <returns>The groups, possibly empty.</returns>
     public static async Task<List<ThesaurusGroup>> Get(string word, CancellationToken cancellationToken = default)
     {
+        var key = $"thesaurus:{word.ToLowerInvariant()}";
+
+        if (DiskCache.TryGet(key, DiskCacheContext.Default.ListThesaurusGroup, out var stored) && stored is not null)
+        {
+            return stored;
+        }
+
+        var groups = await Fetch(word, cancellationToken).ConfigureAwait(false);
+
+        if (groups.Count > 0)
+        {
+            DiskCache.Set(key, groups, DiskCacheContext.Default.ListThesaurusGroup);
+        }
+
+        return groups;
+    }
+
+    private static async Task<List<ThesaurusGroup>> Fetch(string word, CancellationToken cancellationToken)
+    {
         var escaped = Uri.EscapeDataString(word);
         var dictionary = Safe(() => GetDictionary(escaped, cancellationToken));
         var synonyms = Safe(() => GetWords("rel_syn", escaped, cancellationToken));

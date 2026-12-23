@@ -32,6 +32,26 @@ public static partial class Wiktionary
     public static async Task<List<WiktionaryGroup>> Get(
         string word, string languageCode, CancellationToken cancellationToken = default)
     {
+        var key = $"wiktionary:{languageCode}:{word.ToLowerInvariant()}";
+
+        if (DiskCache.TryGet(key, DiskCacheContext.Default.ListWiktionaryGroup, out var stored) && stored is not null)
+        {
+            return stored;
+        }
+
+        var groups = await Fetch(word, languageCode, cancellationToken).ConfigureAwait(false);
+
+        if (groups.Count > 0)
+        {
+            DiskCache.Set(key, groups, DiskCacheContext.Default.ListWiktionaryGroup);
+        }
+
+        return groups;
+    }
+
+    private static async Task<List<WiktionaryGroup>> Fetch(
+        string word, string languageCode, CancellationToken cancellationToken)
+    {
         try
         {
             var url = $"https://en.wiktionary.org/api/rest_v1/page/definition/{Uri.EscapeDataString(word)}";

@@ -55,6 +55,13 @@
 - **Similar words.** A list on the left follows what you type (Datamuse). Click a word to look it up.
 - **Back and forward history.** An entry is added when you press Enter, when the text stays unchanged for 1.5 seconds after a result, or when the search box loses focus.
 
+### Offline
+
+- **Language packs.** Settings > Offline data downloads a pack per language from GitHub. An installed pack answers definitions, synonyms, antonyms and the similar-words list on your device, so they appear without waiting for the web. The online services stay as the fallback for words a pack does not have.
+- **Word translation without Google.** When Google Translate cannot be reached or is throttling, a single word is translated from the installed packs.
+- **Disk cache.** Wiktionary and thesaurus answers are kept for 30 days.
+- **Data sources.** Definitions and translations come from [Wiktionary](https://www.wiktionary.org/) via [kaikki.org](https://kaikki.org/) (CC BY-SA 4.0, so the packs are shared under the same license). Synonyms come from [Princeton WordNet 3.1](https://wordnet.princeton.edu/) and word frequencies from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0). Build packs yourself with `tools/PackBuilder`.
+
 ### Look up from any app
 
 - **Lookup popup** that opens at the bottom right of the selected text. It closes with `Esc` or a click outside.
@@ -116,6 +123,7 @@ The three global shortcuts in the first rows can be changed in Settings.
 - Elevated (administrator) windows cannot be looked up with `Ctrl+Alt+click`, because Windows blocks input hooks from a normal app. The app would need the `uiAccess` permission for that.
 - Firefox and VS Code do not report where the selection is. The popup opens below and to the right of the pointer instead of at the selection. In other apps the position comes from UI Automation, the accessibility caret or the Win32 caret.
 - While an input method (such as Vietnamese Telex) is composing text, the search waits until the composition ends.
+- Packs hold single words and short entries. Sentences always go to Google Translate, and a pack gives only a short word-for-word translation.
 - The text is read by sending `Ctrl+C` to the app, and the old clipboard text is restored afterwards.
 
 ## Contributing

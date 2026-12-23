@@ -4,6 +4,17 @@ All notable changes to Widi are listed here. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+
+- Offline language packs. Settings has a Language packs section that downloads a pack per language from GitHub (checked with SHA-256) and deletes it again. An installed pack answers definitions, synonyms, antonyms and the similar-words list on the device, and the online services stay as the fallback.
+- A word that is translated while Google is unreachable or throttling is translated from the installed packs when they know it.
+- Wiktionary and thesaurus answers are kept in a disk cache for 30 days, so repeated lookups need no request.
+- `tools/PackBuilder` and a manual Language packs workflow build the packs from Wiktionary (via kaikki.org) and Princeton WordNet.
+
+### Changed
+
+- The similar-words list comes from the English pack when it is installed. It matches the start of a word and does not correct typing mistakes the way Datamuse does.
+
 ## [1.1.0] - 2026-12-16
 
 ### Added

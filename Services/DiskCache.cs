@@ -25,7 +25,7 @@ public static class DiskCache
 
     private static readonly string FilePath = Path.Combine(AppPaths.Root, "cache.db");
 
-    private static readonly object Gate = new();
+    private static readonly Lock Gate = new();
     private static SqliteConnection? connection;
     private static bool unavailable;
 

@@ -9,7 +9,7 @@ public static class Packs
 {
     private const string Extension = ".pack";
 
-    private static readonly object Gate = new();
+    private static readonly Lock Gate = new();
     private static Dictionary<string, Pack>? installed;
 
     /// <summary>

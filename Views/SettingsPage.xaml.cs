@@ -35,6 +35,15 @@ public sealed partial class SettingsPage : Page
         Justification = "Bound from XAML through an instance.")]
     public SettingsViewModel ViewModel => SettingsViewModel.Instance;
 
+    /// <summary>
+    /// Gets the list of offline language packs.
+    /// </summary>
+    [SuppressMessage(
+        "Performance",
+        "CA1822:Mark members as static",
+        Justification = "Bound from XAML through an instance.")]
+    public PackManagerViewModel PackManager => SettingsViewModel.Instance.PackManager;
+
     private static bool IsModifierKey(VirtualKey key)
     {
         return key is VirtualKey.Control or VirtualKey.LeftControl or VirtualKey.RightControl
@@ -46,6 +55,11 @@ public sealed partial class SettingsPage : Page
     private static bool IsDown(VirtualKey key)
     {
         return InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
+    }
+
+    private async void Page_Loaded(object sender, RoutedEventArgs e)
+    {
+        await PackManager.EnsureLoaded();
     }
 
     private void Hotkey_KeyDown(object sender, KeyRoutedEventArgs e)

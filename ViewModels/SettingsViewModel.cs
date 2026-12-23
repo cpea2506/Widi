@@ -59,6 +59,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     public static SettingsViewModel Instance { get; } = new();
 
     /// <summary>
+    /// Gets the list of offline language packs.
+    /// </summary>
+    public PackManagerViewModel PackManager { get; } = new();
+
+    /// <summary>
     /// Gets or sets the shortcut that looks up the selection.
     /// </summary>
     [ObservableProperty]

@@ -5,7 +5,8 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ctk="using:CommunityToolkit.WinUI.Controls"
   xmlns:local="using:Widi.ViewModels"
-  xmlns:models="using:Widi.Models">
+  xmlns:models="using:Widi.Models"
+  Loaded="Page_Loaded">
 
   <ScrollViewer>
     <StackPanel
@@ -140,6 +141,70 @@
         Margin="0,16,0,4"
         AutomationProperties.HeadingLevel="Level2"
         Style="{StaticResource BodyStrongTextBlockStyle}"
+        Text="Offline data" />
+
+      <ctk:SettingsExpander
+        AutomationProperties.AutomationId="OfflinePacks"
+        Description="Download a language to look up its words without the internet. Definitions, translations and synonyms come from Wiktionary (CC BY-SA 4.0) and WordNet."
+        Header="Language packs"
+        IsExpanded="False"
+        ItemsSource="{x:Bind PackManager.Items, Mode=OneWay}">
+        <ctk:SettingsExpander.HeaderIcon>
+          <FontIcon Glyph="&#xE896;" />
+        </ctk:SettingsExpander.HeaderIcon>
+
+        <ctk:SettingsExpander.ItemTemplate>
+          <DataTemplate x:DataType="local:PackItemViewModel">
+            <ctk:SettingsCard
+              AutomationProperties.AutomationId="{x:Bind Name, Mode=OneTime}"
+              Description="{x:Bind Status, Mode=OneWay}"
+              Header="{x:Bind Name, Mode=OneTime}">
+              <StackPanel
+                Orientation="Horizontal"
+                Spacing="8">
+                <ProgressBar
+                  Width="120"
+                  VerticalAlignment="Center"
+                  Maximum="100"
+                  Value="{x:Bind Percent, Mode=OneWay}"
+                  Visibility="{x:Bind IsBusy, Mode=OneWay}" />
+                <Button
+                  AutomationProperties.Name="{x:Bind CancelLabel, Mode=OneTime}"
+                  Command="{x:Bind DownloadCancelCommand}"
+                  Content="Cancel"
+                  Visibility="{x:Bind IsBusy, Mode=OneWay}" />
+                <Button
+                  AutomationProperties.Name="{x:Bind DownloadLabel, Mode=OneTime}"
+                  Command="{x:Bind DownloadCommand}"
+                  Content="Download"
+                  Visibility="{x:Bind CanDownload, Mode=OneWay}" />
+                <Button
+                  AutomationProperties.Name="{x:Bind DeleteLabel, Mode=OneTime}"
+                  Command="{x:Bind DeleteCommand}"
+                  Content="Delete"
+                  Visibility="{x:Bind CanDelete, Mode=OneWay}" />
+              </StackPanel>
+            </ctk:SettingsCard>
+          </DataTemplate>
+        </ctk:SettingsExpander.ItemTemplate>
+
+        <Button
+          AutomationProperties.AutomationId="RefreshPacks"
+          Command="{x:Bind PackManager.RefreshCommand}"
+          Content="Refresh" />
+      </ctk:SettingsExpander>
+
+      <InfoBar
+        AutomationProperties.AutomationId="PacksInfoBar"
+        IsClosable="False"
+        IsOpen="{x:Bind PackManager.HasMessage, Mode=OneWay}"
+        Message="{x:Bind PackManager.Message, Mode=OneWay}"
+        Severity="Warning" />
+
+      <TextBlock
+        Margin="0,16,0,4"
+        AutomationProperties.HeadingLevel="Level2"
+        Style="{StaticResource BodyStrongTextBlockStyle}"
         Text="Shortcuts" />
 
       <ctk:SettingsCard
@@ -228,7 +293,7 @@
         Style="{StaticResource BodyStrongTextBlockStyle}"
         Text="About" />
       <ctk:SettingsCard
-        Description="Lookups are sent to Google Translate, Wiktionary, dictionaryapi.dev and Datamuse. Closing the window keeps the app in the notification area; use its menu to quit."
+        Description="Lookups are sent to Google Translate, Wiktionary, dictionaryapi.dev and Datamuse, unless a downloaded language pack answers them. Closing the window keeps the app in the notification area; use its menu to quit."
         Header="Widi">
         <ctk:SettingsCard.HeaderIcon>
           <FontIcon Glyph="&#xE946;" />
